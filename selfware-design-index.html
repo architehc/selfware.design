@@ -1241,6 +1241,30 @@ function App(){
       )
     ),
 
+    // ═══ EVOLVE WORKSPACE — REAL SCREENSHOTS ═══
+    e(LazySection,{height:isMobile?"auto":700},e(Fade,{nav:"Workspace",style:{padding:secPad,background:"linear-gradient(180deg,transparent,rgba(212,163,115,0.03),transparent)"}},
+      e("div",{style:{maxWidth:1100,margin:"0 auto"}},
+        e("p",{style:{fontFamily:M,fontSize:isMobile?11:11,color:A,letterSpacing:"0.2em",marginBottom:12}},"THE EVOLVE WORKSPACE — LIVE"),
+        e("h2",{style:{fontSize:isMobile?"clamp(26px,7vw,36px)":"clamp(30px,4.5vw,50px)",lineHeight:1.1,marginBottom:18,fontWeight:400}},
+          "See the graph.",e("br"),"Then steer it.")
+        ,
+        e("p",{style:{fontFamily:S,fontSize:isMobile?15:17,lineHeight:1.75,color:"#a09880",fontStyle:"italic",marginBottom:28,maxWidth:640}},
+          "Real screenshots from the evolve workspace on this repository: the component graph, measured context tiers, and per-component context selection — no mockups."
+        ),
+        e("div",{style:{display:"grid",gridTemplateColumns:isMobile?"1fr":"repeat(2,1fr)",gap:isMobile?14:18}},
+          ...[
+            {src:"assets/screenshots/evolve-graph-view.png",cap:"Logical graph — clusters weighted by measured tokens (Task Loop 318k · Tool Dispatch 204k · Self-Evolution 266k)"},
+            {src:"assets/screenshots/evolve-workspace-header.png",cap:"Auto context tiers — Map 25K · Lite 269K · Compact 1.1M · Full 1.3M · Extended 2.8M with a live budget bar"},
+            {src:"assets/screenshots/evolve-context-checklist.png",cap:"Per-component context selection — every component with its lite/full token cost, check what the model sees"},
+            {src:"assets/screenshots/evolve-node-inspector.png",cap:"Node inspector — AST, grounded review, and isolated Run Action on any component"}
+          ].map((s,i)=>e("figure",{key:i,style:{margin:0,background:"rgba(0,0,0,0.35)",borderRadius:12,padding:10,border:"1px solid rgba(212,163,115,0.12)"}},
+            e("img",{src:s.src,alt:s.cap,loading:"lazy",style:{width:"100%",borderRadius:8,display:"block",border:"1px solid rgba(212,163,115,0.08)"}}),
+            e("figcaption",{style:{fontFamily:M,fontSize:isMobile?10:11,color:"#908878",marginTop:10,lineHeight:1.6,paddingLeft:2}},s.cap)
+          ))
+        )
+      )
+    )),
+
     // ═══ GAME OF LIFE ═══
     e(LazySection,{height:400},e(Fade,{style:{padding:secPad,background:"linear-gradient(180deg,transparent,rgba(96,108,56,0.03),transparent)"}},
       e("div",{className:"grid-2col",style:{maxWidth:1100,margin:"0 auto",alignItems:"center"}},
