@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0f08">
+<meta name="description" content="Selfware documentation — installation, CLI commands, selfware.toml configuration, local multi-GPU/CUDA/Metal inference, safety boundaries, and Lean 4 formal verification.">
+<link rel="canonical" href="https://selfware.design/docs">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦊</text></svg>">
+<title>Documentation — selfware.design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0f08;
+  --panel:#13170d;
+  --code-bg:#090b06;
+  --fg:#e8e0d0;
+  --muted:#b0a890;
+  --muted-soft:#a09880;
+  --gold:#D4A373;
+  --green:#8fa358;
+  --green-btn:#606C38;
+  --green-btn-hover:#4f5a2d;
+  --brown:#e08a48;
+  --red:#e57a5e;
+  --mono:'DM Mono',monospace;
+  --serif:'Newsreader',Georgia,serif;
+  --display:'Instrument Serif',Georgia,serif;
+}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--fg);font-family:var(--serif);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:fixed;top:-100px;left:16px;z-index:1000;background:var(--gold);color:#0c0f08;padding:10px 18px;border-radius:8px;font-family:var(--mono);font-size:14px;font-weight:500;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.5);transition:top 0.15s ease}
+.skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid #fefae0;outline-offset:2px}
+
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:100;background:rgba(12,15,8,0.96);backdrop-filter:blur(16px);border-bottom:1px solid rgba(212,163,115,0.14);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--fg)}
+.brand-name{font-family:var(--mono);font-size:14px;color:var(--gold);letter-spacing:0.12em;font-weight:500}
+.brand-badge{font-family:var(--mono);font-size:11px;color:#0c0f08;background:var(--gold);padding:1px 7px;border-radius:4px;font-weight:500}
+.top-nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:14px}
+.top-nav a{color:var(--muted);text-decoration:none}
+.top-nav a:hover{color:var(--gold);text-decoration:underline}
+.top-nav a[aria-current="page"]{color:var(--gold);font-weight:500;border-bottom:2px solid var(--gold);padding-bottom:2px}
+.top-nav .cta-btn{background:var(--green-btn);color:#fefae0;padding:7px 16px;border-radius:6px;border:1px solid transparent;font-weight:500;text-decoration:none!important}
+.top-nav .cta-btn:hover{background:var(--green-btn-hover);color:#fefae0;border-color:rgba(254,250,224,0.35)}
+
+/* Layout */
+.docs-shell{max-width:1200px;margin:0 auto;padding:36px 28px 72px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;align-items:start}
+.toc{position:sticky;top:84px;background:var(--panel);border:1px solid rgba(212,163,115,0.14);border-radius:10px;padding:18px}
+.toc-title{font-family:var(--mono);font-size:14px;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;font-weight:500}
+.toc ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.toc a{font-family:var(--mono);font-size:14px;color:var(--muted);text-decoration:none;display:block;padding:4px 6px;border-radius:4px;line-height:1.4}
+.toc a:hover{color:var(--fg);background:rgba(212,163,115,0.08)}
+
+/* Main content */
+.docs-main h1{font-family:var(--display);font-size:clamp(36px,5vw,52px);font-weight:400;line-height:1.1;color:var(--fg);margin-bottom:12px}
+.lead{font-size:18px;color:var(--muted);max-width:740px;margin-bottom:28px;line-height:1.65}
+.quick-links{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:40px}
+.quick-link{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:8px;background:var(--panel);border:1px solid rgba(212,163,115,0.24);color:var(--gold);font-family:var(--mono);font-size:14px;text-decoration:none}
+.quick-link:hover{border-color:var(--gold);color:var(--fg);background:rgba(212,163,115,0.1)}
+
+.doc-section{padding-top:28px;margin-top:28px;border-top:1px solid rgba(212,163,115,0.12)}
+.doc-section:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.doc-section h2{font-family:var(--display);font-size:30px;font-weight:400;color:var(--fg);margin-bottom:12px}
+.doc-section h3{font-family:var(--mono);font-size:16px;font-weight:500;color:var(--gold);margin:24px 0 10px;letter-spacing:0.03em}
+.doc-section p{color:var(--muted);margin-bottom:14px}
+.doc-section ul{margin:0 0 16px 22px;color:var(--muted)}
+.doc-section li{margin-bottom:6px}
+.doc-section strong{color:var(--fg);font-weight:500}
+.doc-section a{color:var(--gold);text-underline-offset:3px}
+.doc-section a:hover{color:var(--fg)}
+
+code{font-family:var(--mono);font-size:14px;background:rgba(212,163,115,0.1);color:#e8c090;padding:2px 6px;border-radius:4px}
+.code-block{position:relative;background:var(--code-bg);border:1px solid rgba(212,163,115,0.18);border-radius:10px;margin:12px 0 20px;overflow:hidden}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(212,163,115,0.06);border-bottom:1px solid rgba(212,163,115,0.12);font-family:var(--mono);font-size:14px;color:var(--muted)}
+.copy-btn{background:#141710;color:var(--fg);border:1px solid rgba(212,163,115,0.3);border-radius:6px;padding:4px 12px;font-family:var(--mono);font-size:13px;cursor:pointer;transition:background 0.2s,border-color 0.2s}
+.copy-btn:hover{background:rgba(212,163,115,0.14);border-color:var(--gold)}
+pre{padding:16px;overflow-x:auto;font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--fg)}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+
+.callout{background:var(--panel);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:14px 18px;margin:16px 0 20px}
+.callout.warn{border-left-color:var(--brown)}
+.callout-title{font-family:var(--mono);font-size:14px;color:var(--green);font-weight:500;margin-bottom:4px}
+.callout.warn .callout-title{color:var(--brown)}
+.callout p{margin:0;font-size:15px}
+
+/* Tables */
+.table-wrap{overflow-x:auto;margin:14px 0 22px;border:1px solid rgba(212,163,115,0.16);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{font-family:var(--mono);text-align:left;padding:12px 14px;background:var(--panel);color:var(--fg);border-bottom:1px solid rgba(212,163,115,0.16);font-weight:500}
+td{padding:11px 14px;border-bottom:1px solid rgba(212,163,115,0.08);color:var(--muted);vertical-align:top}
+tr:last-child td,tr:last-child th{border-bottom:none}
+tbody th{background:transparent;color:var(--gold);font-family:var(--mono)}
+
+/* Footer */
+.site-footer{border-top:1px solid rgba(212,163,115,0.12);padding:28px;font-family:var(--mono);font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;max-width:1200px;margin:0 auto}
+.site-footer a{color:var(--muted);text-decoration:none}
+.site-footer a:hover{color:var(--gold);text-decoration:underline}
+
+@media(max-width:860px){
+  .docs-shell{grid-template-columns:1fr;gap:28px;padding:24px 18px 56px}
+  .toc{position:static}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to documentation</a>
+
+<header class="site-header">
+  <a href="/" class="brand">
+    <span aria-hidden="true">🦊</span>
+    <span class="brand-name">SELFWARE</span>
+    <span class="brand-badge">DOCS</span>
+  </a>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <a href="/">Home</a>
+    <a href="/docs" aria-current="page">Docs</a>
+    <a href="https://docs.rs/selfware" target="_blank" rel="noopener">Rust API (docs.rs)</a>
+    <a href="https://github.com/architehc/selfware" target="_blank" rel="noopener">GitHub</a>
+    <a href="/try" class="cta-btn">Try in Browser</a>
+  </nav>
+</header>
+
+<div id="copy-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<div class="docs-shell">
+  <aside aria-label="Table of contents">
+    <nav class="toc" aria-labelledby="toc-heading">
+      <p class="toc-title" id="toc-heading">On this page</p>
+      <ul>
+        <li><a href="#quickstart">1. Installation &amp; Quickstart</a></li>
+        <li><a href="#commands">2. CLI Command Reference</a></li>
+        <li><a href="#local-gpu">3. Local Models &amp; Multi-GPU</a></li>
+        <li><a href="#configuration">4. Configuration (selfware.toml)</a></li>
+        <li><a href="#safety">5. Safety &amp; Trust Boundaries</a></li>
+        <li><a href="#verification">6. Grounded Review &amp; Lean 4</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="main-content" tabindex="-1">
+    <h1>Selfware Documentation</h1>
+    <p class="lead">
+      Selfware is a local-first autonomous coding workshop written in Rust. Run it against your own GPU or any OpenAI-compatible inference server while keeping your source code, checkpoints, and safety gates on your hardware.
+    </p>
+
+    <div class="quick-links">
+      <a class="quick-link" href="/try">▶ Launch 15-min Browser Sandbox</a>
+      <a class="quick-link" href="https://docs.rs/selfware" target="_blank" rel="noopener">📚 Rust Crate API (docs.rs/selfware)</a>
+      <a class="quick-link" href="https://github.com/architehc/selfware/releases/latest" target="_blank" rel="noopener">⬇ Prebuilt Binaries (v0.9.15)</a>
+    </div>
+
+    <section class="doc-section" id="quickstart" aria-labelledby="h-quickstart">
+      <h2 id="h-quickstart">1. Installation &amp; Quickstart</h2>
+      <p>Install from <a href="https://crates.io/crates/selfware" target="_blank" rel="noopener">crates.io</a> with Cargo, or download signed prebuilt binaries for Linux, macOS, and Windows from GitHub Releases.</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>Shell</span>
+          <button type="button" class="copy-btn" data-copy="cargo install selfware&#10;selfware doctor&#10;selfware chat">Copy</button>
+        </div>
+        <pre><code>cargo install selfware
+selfware doctor
+selfware chat</code></pre>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">Zero-setup hosted default vs. 100% local mode</div>
+        <p>Out of the box with no config file, <code>selfware chat</code> connects to <code>llm.selfware.design</code> so you can test immediately without an API key. Run <code>selfware init</code> or set <code>endpoint</code> to a local server (Ollama, vLLM, llama.cpp, SGLang, LM Studio) so zero bytes of source code ever leave your machine.</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="commands" aria-labelledby="h-commands">
+      <h2 id="h-commands">2. CLI Command Reference</h2>
+      <p>All workflows ship in the single <code>selfware</code> binary. Pass <code>--no-tui</code> for plain streaming terminal output (ideal for scripts, CI, and screen readers).</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Command</th>
+              <th scope="col">Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">selfware chat</th>
+              <td>Interactive coding session with file editing, shell execution, git tools, and token accounting.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware run "&lt;task&gt;"</th>
+              <td>Autonomous Plan → Do → Verify → Reflect loop on a goal; combine with <code>-p</code> / <code>--no-tui</code> for headless runs.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware review &lt;path&gt;</th>
+              <td>Grounded repository review with measured line coverage, verified file:line citations, and explicit partial-budget reporting.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware multi-chat</th>
+              <td>Broadcasts a prompt to Architect, Coder, Tester, and Reviewer roles in parallel for side-by-side comparison.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware models fit</th>
+              <td>Probes host RAM, disk space, and discrete/unified GPUs (CUDA, Metal, ROCm) to measure which local quantizations fit.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware doctor</th>
+              <td>Audits local compilers, test runners, container runtimes, and security configuration.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware llm-doctor</th>
+              <td>Verifies model endpoint reachability, authentication, tool-calling format, and context window capacity.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware trust</th>
+              <td>Inspects or grants explicit trust for repository-local hooks, MCP servers, and config overrides.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware resume</th>
+              <td>Restores an interrupted task from HMAC-verified Frost checkpoints.</td>
+            </tr>
+            <tr>
+              <th scope="row">selfware evolve</th>
+              <td>Runs gated evolutionary mutations scored against compilation, property tests, and the SAB benchmark suite.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="doc-section" id="local-gpu" aria-labelledby="h-local-gpu">
+      <h2 id="h-local-gpu">3. Local Models &amp; Multi-GPU / CUDA Setup</h2>
+      <p>Selfware works with both external OpenAI-compatible inference servers and built-in hardware discovery across NVIDIA CUDA, Apple Metal, and AMD ROCm/HIP.</p>
+
+      <h3>Pointing at Ollama, vLLM, or llama.cpp</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Shell</span>
+          <button type="button" class="copy-btn" data-copy="ollama run qwen3.5:9b&#10;selfware init">Copy</button>
+        </div>
+        <pre><code>ollama run qwen3.5:9b
+selfware init</code></pre>
+      </div>
+
+      <h3>Multi-CUDA PCs &amp; Heterogeneous GPUs</h3>
+      <p>On workstations with multiple NVIDIA GPUs or mixed CUDA toolkit installations (CUDA 11.8, 12.x, 13.x), Selfware probes live driver compatibility via NVRTC/driver APIs, selects matching runtime libraries per architecture (<code>sm_75</code> through <code>sm_120</code>), and supports multi-GPU tensor/layer splits:</p>
+      <ul>
+        <li><strong>Check measured VRAM &amp; fit:</strong> Run <code>selfware models fit</code> to inspect per-GPU free/total VRAM and recommended quantization tiers.</li>
+        <li><strong>Pin or split across GPUs:</strong> Set <code>SELFWARE_CUDA_DEVICE=0</code> (single GPU) or <code>CUDA_VISIBLE_DEVICES=0,1</code> (multi-GPU split across discrete cards).</li>
+        <li><strong>Custom CUDA toolkit path:</strong> Set <code>CUDA_HOME</code> or <code>CUDA_PATH</code> if multiple toolkits are installed side-by-side on Linux or Windows.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="configuration" aria-labelledby="h-configuration">
+      <h2 id="h-configuration">4. Configuration (<code>selfware.toml</code>)</h2>
+      <p>Place a <code>selfware.toml</code> in your project root or <code>~/.config/selfware/config.toml</code> for user-wide defaults:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>TOML</span>
+          <button type="button" class="copy-btn" data-copy="endpoint = &quot;http://127.0.0.1:11434/v1&quot;&#10;model = &quot;qwen3.5:27b&quot;&#10;context_length = 32768&#10;execution_mode = &quot;normal&quot;&#10;&#10;[safety]&#10;allowed_paths = [&quot;./src/**&quot;, &quot;./tests/**&quot;, &quot;./Cargo.toml&quot;]&#10;denied_paths = [&quot;./secrets/**&quot;, &quot;.env*&quot;, &quot;.git/config&quot;, &quot;.ssh/**&quot;]">Copy</button>
+        </div>
+        <pre><code>endpoint = "http://127.0.0.1:11434/v1"
+model = "qwen3.5:27b"
+context_length = 32768
+execution_mode = "normal"   # "plan" | "normal" | "auto-edit" | "yolo"
+
+[safety]
+allowed_paths = ["./src/**", "./tests/**", "./Cargo.toml"]
+denied_paths = ["./secrets/**", ".env*", ".git/config", ".ssh/**"]</code></pre>
+      </div>
+    </section>
+
+    <section class="doc-section" id="safety" aria-labelledby="h-safety">
+      <h2 id="h-safety">5. Safety &amp; Trust Boundaries</h2>
+      <p>Cloning or reviewing an untrusted repository must never execute attacker-controlled code. Selfware enforces layered host boundaries:</p>
+      <ul>
+        <li><strong>Untrusted repo isolation:</strong> Git hooks (<code>core.hooksPath</code>), clean/smudge filters, <code>core.fsmonitor</code>, repo-local MCP servers, and repo-local safety overrides remain disabled until you run <code>selfware trust</code>.</li>
+        <li><strong>Path &amp; symlink validation:</strong> Case-insensitive deny globs (for APFS/NTFS), symlink-escape resolution, and shell redirection scanning block writes to <code>.git</code>, <code>.ssh</code>, <code>.env</code>, and protected modules.</li>
+        <li><strong>Credential redaction:</strong> Audit logs and telemetry scrub embedded URL credentials (<code>https://user:pass@host</code>), bearer tokens, and CLI auth flags before persistence.</li>
+      </ul>
+
+      <div class="callout warn">
+        <div class="callout-title">Execution modes</div>
+        <p>Start with <code>execution_mode = "normal"</code> (prompts before writes and shell commands) or <code>"plan"</code> (strictly read-only). Reserve <code>"yolo"</code> for disposable containers or VMs.</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="verification" aria-labelledby="h-verification">
+      <h2 id="h-verification">6. Grounded Review &amp; Lean 4 Formal Models</h2>
+      <p>Selfware treats unverified success claims as bugs:</p>
+      <ul>
+        <li><strong>Honest verification status:</strong> Skipped toolchains never report green, and grounded reviews label their verification tier explicitly (e.g., structural citation verification vs. full test execution).</li>
+        <li><strong>Lean 4 specifications:</strong> State-machine invariants for the agent loop, review coverage accounting, path safety, and evolution bounds live in <a href="https://github.com/architehc/selfware/tree/main/formal" target="_blank" rel="noopener"><code>formal/</code></a> and are verified with <code>lake build</code> in CI whenever formal models change.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div><span aria-hidden="true">🦊</span> selfware.design — MIT Licensed</div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap">
+    <a href="/">Home</a>
+    <a href="/try">Browser Sandbox</a>
+    <a href="https://docs.rs/selfware" target="_blank" rel="noopener">docs.rs/selfware</a>
+    <a href="https://github.com/architehc/selfware" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/architehc/selfware/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy</a>
+  </div>
+</footer>
+
+<script>
+(function() {
+  const announcer = document.getElementById("copy-announcer");
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const code = btn.getAttribute("data-copy") || "";
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = "Copied ✓";
+        if (announcer) announcer.textContent = "Copied command to clipboard.";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+      } catch {
+        btn.textContent = "Select code below";
+        if (announcer) announcer.textContent = "Clipboard unavailable; select the code block text manually.";
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

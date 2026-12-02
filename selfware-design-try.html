@@ -15,153 +15,309 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',monospace;overflow:hidden}
 
+/* ─── Accessibility Utilities & Focus Rings ─── */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:fixed;top:-100px;left:16px;z-index:1000;background:#D4A373;color:#0c0f08;padding:10px 18px;border-radius:8px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.5);transition:top 0.15s ease}
+.skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid #fefae0;outline-offset:2px}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[role="tab"]:focus-visible,
+[role="switch"]:focus-visible,
+[tabindex="0"]:focus-visible{
+  outline:2px solid #D4A373;
+  outline-offset:2px;
+}
+
+/* Highlight terminal region when xterm helper textarea has keyboard focus */
+.terminal-pane:focus-within{
+  box-shadow:inset 0 0 0 2px rgba(212,163,115,0.65);
+  border-radius:4px;
+}
+
 /* ─── Header ─── */
-.header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid rgba(212,163,115,0.1);background:rgba(12,15,8,0.95);position:relative;z-index:10;height:49px}
-.header a{color:#D4A373;text-decoration:none;font-size:13px;letter-spacing:0.06em}
-.header a:hover{color:#e8e0d0}
-.logo{font-family:'Instrument Serif',Georgia,serif;font-size:18px;color:#e8e0d0;text-decoration:none!important}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 24px;border-bottom:1px solid rgba(212,163,115,0.14);background:rgba(12,15,8,0.96);position:relative;z-index:10;min-height:52px;flex-wrap:wrap}
+.header-nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.header a{color:#D4A373;text-decoration:none;font-size:14px;letter-spacing:0.04em}
+.header a:hover{color:#e8e0d0;text-decoration:underline}
+.logo{font-family:'Instrument Serif',Georgia,serif;font-size:20px!important;color:#e8e0d0!important;text-decoration:none!important}
 .logo:hover{color:#D4A373!important}
-.status-bar{display:flex;align-items:center;gap:16px;font-size:11px;color:#908878;letter-spacing:0.06em}
-.status-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px}
-.status-dot.green{background:#606C38}
+.status-bar{display:flex;align-items:center;gap:14px;font-size:14px;color:#b0a890;letter-spacing:0.03em;flex-wrap:wrap}
+.session-status{display:inline-flex;align-items:center;gap:6px}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-dot.green{background:#8fa358}
 .status-dot.yellow{background:#D4A373}
-.status-dot.red{background:#a33}
-.timer{color:#D4A373;font-variant-numeric:tabular-nums}
+.status-dot.red{background:#ee6666}
+.timer{color:#D4A373;font-variant-numeric:tabular-nums;font-weight:500}
+
+/* Persistent Screen Reader Mode Switch */
+.sr-mode-toggle{display:inline-flex;align-items:center;gap:8px;background:rgba(232,224,208,0.06);border:1px solid rgba(212,163,115,0.28);border-radius:20px;padding:5px 12px;color:#e8e0d0;font-family:'DM Mono',monospace;font-size:13px;cursor:pointer;transition:background 0.2s,border-color 0.2s}
+.sr-mode-toggle:hover{background:rgba(212,163,115,0.12);border-color:rgba(212,163,115,0.5)}
+.sr-mode-toggle[aria-checked="true"]{border-color:#8fa358;background:rgba(143,163,88,0.14)}
+.sr-toggle-dot{width:8px;height:8px;border-radius:50%;background:#949884;flex-shrink:0}
+.sr-mode-toggle[aria-checked="true"] .sr-toggle-dot{background:#8fa358}
+.sr-mode-state{color:#D4A373;font-weight:500}
+.sr-mode-toggle[aria-checked="true"] .sr-mode-state{color:#e8e0d0}
+
+/* ─── Main Container ─── */
+#app{height:calc(100vh - 52px);position:relative}
 
 /* ─── Auth Screen ─── */
-.auth-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100vh - 49px);padding:24px;text-align:center}
-.auth-title{font-family:'Instrument Serif',Georgia,serif;font-size:36px;color:#e8e0d0;margin-bottom:8px}
-.auth-sub{font-size:13px;color:#908878;margin-bottom:32px;max-width:420px;line-height:1.6}
-.auth-form{display:flex;gap:8px;margin-bottom:16px}
-.auth-form input{background:rgba(232,224,208,0.06);border:1px solid rgba(212,163,115,0.2);border-radius:8px;padding:10px 16px;color:#e8e0d0;font-family:'DM Mono',monospace;font-size:13px;width:260px;outline:none;transition:border-color 0.2s}
-.auth-form input:focus{border-color:rgba(212,163,115,0.5)}
-.auth-form input::placeholder{color:#6e6e5a}
-.auth-form button{background:#606C38;color:#fefae0;border:none;border-radius:8px;padding:10px 24px;font-family:'DM Mono',monospace;font-size:13px;cursor:pointer;letter-spacing:0.04em;transition:background 0.2s}
-.auth-form button:hover{background:#6e7d3e}
-.auth-form button:disabled{opacity:0.5;cursor:not-allowed}
-.auth-error{color:#c44;font-size:11px;height:16px;margin-top:4px}
-.auth-note{font-size:10px;color:#6e6e5a;margin-top:24px;max-width:360px;line-height:1.6}
+.auth-screen{display:flex;flex-direction:column;align-items:center;justify-content:safe center;height:100%;padding:28px 24px;text-align:center;overflow-y:auto;position:relative}
+.auth-title{font-family:'Instrument Serif',Georgia,serif;font-size:40px;font-weight:400;color:#e8e0d0;margin-bottom:10px}
+.auth-sub{font-size:15px;color:#b0a890;margin-bottom:28px;max-width:520px;line-height:1.65}
+.auth-form{display:flex;align-items:flex-end;gap:10px;margin-bottom:8px;text-align:left}
+.auth-field{display:flex;flex-direction:column;gap:6px}
+.auth-label{font-size:14px;color:#e8e0d0;font-weight:500}
+.auth-form input{background:#141710;border:1px solid rgba(212,163,115,0.32);border-radius:8px;padding:11px 16px;color:#e8e0d0;font-family:'DM Mono',monospace;font-size:14px;width:280px;transition:border-color 0.2s}
+.auth-form input:focus{border-color:#D4A373}
+.auth-form input[aria-invalid="true"]{border-color:#ee6666}
+.auth-form input::placeholder{color:#a09880;opacity:1}
+.auth-form button{background:#606C38;color:#fefae0;border:1px solid transparent;border-radius:8px;padding:11px 24px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;cursor:pointer;letter-spacing:0.04em;transition:background 0.2s,border-color 0.2s;min-height:44px}
+.auth-form button:hover:not(:disabled){background:#4f5a2d;border-color:rgba(254,250,224,0.35)}
+.auth-form button:disabled{opacity:0.6;cursor:not-allowed}
+.auth-error{color:#ee6666;font-size:14px;min-height:22px;margin-top:6px;line-height:1.4}
+
+/* Rate Limit Modal */
+.rate-limit-overlay{position:fixed;inset:0;background:rgba(12,15,8,0.92);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.rate-limit-box{background:#151a10;border:1px solid rgba(212,163,115,0.35);border-radius:12px;padding:32px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.rate-limit-icon{font-size:32px;margin-bottom:12px}
+.rate-limit-title{font-family:'Instrument Serif',Georgia,serif;font-size:24px;font-weight:400;color:#e8e0d0;margin-bottom:8px}
+.rate-limit-msg{font-size:14px;color:#b0a890;margin-bottom:16px;line-height:1.55}
+.rate-limit-timer{font-size:30px;color:#D4A373;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.rate-limit-live{font-size:14px;color:#b0a890;margin-bottom:20px;min-height:21px}
+.rate-limit-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rate-limit-btn{background:#606C38;color:#fefae0;border:1px solid transparent;border-radius:8px;padding:10px 22px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;cursor:pointer;letter-spacing:0.04em;transition:background 0.2s,border-color 0.2s}
+.rate-limit-btn:hover:not(:disabled){background:#4f5a2d;border-color:rgba(254,250,224,0.35)}
+.rate-limit-btn:disabled{opacity:0.55;cursor:not-allowed}
+.rate-limit-secondary-btn{background:transparent;color:#D4A373;border:1px solid rgba(212,163,115,0.4);border-radius:8px;padding:10px 18px;font-family:'DM Mono',monospace;font-size:14px;cursor:pointer;transition:background 0.2s,color 0.2s}
+.rate-limit-secondary-btn:hover{background:rgba(212,163,115,0.12);color:#e8e0d0}
+
+.auth-note{font-size:14px;color:#b0a890;margin-top:18px;max-width:460px;line-height:1.6}
+.auth-preview{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:90%;max-width:640px;opacity:0.08;pointer-events:none;font-family:'DM Mono',monospace;font-size:12px;line-height:1.7;color:#e8e0d0;text-align:left;padding:16px;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 20%,black 60%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,black 20%,black 60%,transparent 100%)}
+.llm-status{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:14px;color:#b0a890;padding:6px 14px;background:rgba(212,163,115,0.06);border:1px solid rgba(212,163,115,0.2);border-radius:20px;margin-top:16px}
+.header .llm-status{margin-top:0;font-size:13px;padding:4px 12px}
+.llm-status .llm-dot{width:8px;height:8px;border-radius:50%;background:#D4A373;animation:pulse 2s ease infinite;flex-shrink:0}
+.llm-status.ok{border-color:rgba(143,163,88,0.35);color:#b0a890}
+.llm-status.ok .llm-dot{background:#8fa358}
+.llm-status.warn{border-color:rgba(238,102,102,0.4);color:#ee6666}
+.llm-status.warn .llm-dot{background:#ee6666;animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
 
 /* ─── Showcase Carousel ─── */
-.showcase{margin-top:32px;max-width:560px;width:100%}
-.showcase-title{font-size:11px;color:#908878;letter-spacing:0.1em;margin-bottom:12px}
-.showcase-cards{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
-.showcase-cards::-webkit-scrollbar{display:none}
-.showcase-card{flex:0 0 170px;background:rgba(232,224,208,0.04);border:1px solid rgba(212,163,115,0.1);border-radius:8px;padding:12px;text-align:left;transition:border-color 0.2s}
-.showcase-card:hover{border-color:rgba(212,163,115,0.3)}
-.showcase-card .sc-icon{font-size:20px;margin-bottom:6px}
-.showcase-card .sc-label{font-size:11px;color:#D4A373;margin-bottom:4px}
-.showcase-card .sc-desc{font-size:10px;color:#6e6e5a;line-height:1.5}
+.showcase{margin-top:28px;max-width:960px;width:100%;position:relative;z-index:1}
+.showcase-title{font-size:14px;font-weight:500;color:#b0a890;letter-spacing:0.08em;margin-bottom:14px;text-transform:uppercase}
+.showcase-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px}
+.showcase-card{background:#141710;border:1px solid rgba(212,163,115,0.16);border-radius:8px;padding:14px;text-align:left;transition:border-color 0.2s}
+.showcase-card:hover{border-color:rgba(212,163,115,0.4)}
+.showcase-card .sc-icon{font-size:20px;margin-bottom:8px}
+.showcase-card .sc-label{font-size:15px;font-weight:500;color:#D4A373;margin-bottom:6px}
+.showcase-card .sc-desc{font-size:14px;color:#b0a890;line-height:1.55}
 
 /* ─── Queue Screen ─── */
-.queue-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100vh - 49px);text-align:center}
+.queue-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center}
 .queue-pos{font-size:64px;color:#D4A373;font-family:'Instrument Serif',Georgia,serif}
-.queue-label{font-size:13px;color:#908878;letter-spacing:0.08em;margin-top:8px}
-.queue-info{font-size:11px;color:#6e6e5a;margin-top:24px}
+.queue-label{font-size:16px;font-weight:500;color:#e8e0d0;letter-spacing:0.08em;margin-top:8px}
+.queue-info{font-size:14px;color:#b0a890;margin-top:20px;max-width:440px;line-height:1.6}
 
 /* ─── Main Workspace (split-pane) ─── */
-.workspace{display:flex;height:calc(100vh - 49px - 42px);position:relative}
+.workspace{display:flex;height:calc(100% - 46px);position:relative}
 
 /* Terminal pane */
 .terminal-pane{flex:1;min-width:0;padding:4px;position:relative}
 .terminal-pane .xterm{height:100%}
 .xterm-viewport::-webkit-scrollbar{width:6px}
 .xterm-viewport::-webkit-scrollbar-track{background:transparent}
-.xterm-viewport::-webkit-scrollbar-thumb{background:rgba(212,163,115,0.2);border-radius:3px}
+.xterm-viewport::-webkit-scrollbar-thumb{background:rgba(212,163,115,0.25);border-radius:3px}
 
 /* Visual panel */
-.visual-panel{width:30%;min-width:240px;max-width:380px;border-left:1px solid rgba(212,163,115,0.1);display:flex;flex-direction:column;overflow:hidden;background:rgba(12,15,8,0.6)}
+.visual-panel{width:34%;min-width:300px;max-width:440px;border-left:1px solid rgba(212,163,115,0.14);display:flex;flex-direction:column;overflow:hidden;background:#10140b}
+.visual-panel-content{display:flex;flex-direction:column;flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(212,163,115,0.25) transparent}
+.visual-panel-toggle{display:none;align-items:center;justify-content:center;gap:6px;padding:12px;background:rgba(212,163,115,0.1);border:none;border-bottom:1px solid rgba(212,163,115,0.16);color:#D4A373;font-family:'DM Mono',monospace;font-size:14px;letter-spacing:0.04em;cursor:pointer;width:100%}
+.visual-panel-toggle:hover{background:rgba(212,163,115,0.16)}
 
-/* Activity feed */
-.panel-section{padding:10px 12px;border-bottom:1px solid rgba(212,163,115,0.06)}
-.panel-section-title{font-size:9px;color:#908878;letter-spacing:0.12em;margin-bottom:6px;text-transform:uppercase}
-.activity-feed{max-height:200px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(212,163,115,0.2) transparent}
+/* Side-panel sections */
+.panel-section{padding:12px 14px;border-bottom:1px solid rgba(212,163,115,0.1)}
+.panel-section-title{font-size:14px;font-weight:500;color:#b0a890;letter-spacing:0.06em;margin-bottom:8px;text-transform:uppercase}
+.activity-feed{max-height:180px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(212,163,115,0.25) transparent;padding:2px}
 .activity-feed::-webkit-scrollbar{width:4px}
-.activity-feed::-webkit-scrollbar-thumb{background:rgba(212,163,115,0.15);border-radius:2px}
-.activity-item{display:flex;align-items:flex-start;gap:6px;padding:3px 0;font-size:10px;color:#a09880;animation:fadeSlide 0.3s ease-out}
-.activity-item .ai-icon{flex-shrink:0;width:14px;text-align:center;font-size:11px}
-.activity-item .ai-text{line-height:1.4;word-break:break-word}
-.activity-item.success .ai-icon{color:#606C38}
-.activity-item.error .ai-icon{color:#c44}
+.activity-feed::-webkit-scrollbar-thumb{background:rgba(212,163,115,0.2);border-radius:2px}
+.activity-empty{font-size:14px;color:#a09880;padding:4px 0}
+.activity-item{display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:14px;color:#b0a890;animation:fadeSlide 0.25s ease-out}
+.activity-item .ai-icon{flex-shrink:0;width:18px;text-align:center;font-size:14px}
+.activity-item .ai-text{line-height:1.45;word-break:break-word}
+.activity-item.success .ai-icon{color:#8fa358}
+.activity-item.error .ai-icon{color:#ee6666}
 .activity-item.info .ai-icon{color:#D4A373}
-.activity-item.thinking .ai-icon{color:#5a7a9a}
+.activity-item.thinking .ai-icon{color:#7ca2c4}
 
 @keyframes fadeSlide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 
 /* Screenshot gallery */
-.gallery{display:flex;flex-wrap:wrap;gap:6px}
-.gallery-thumb{width:72px;height:48px;border-radius:4px;border:1px solid rgba(212,163,115,0.15);cursor:pointer;object-fit:cover;transition:border-color 0.2s;animation:fadeIn 0.3s ease-out}
-.gallery-thumb:hover{border-color:rgba(212,163,115,0.5)}
-@keyframes fadeIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+.gallery{display:flex;flex-wrap:wrap;gap:8px}
+.gallery-empty{font-size:14px;color:#a09880}
+.gallery-thumb-btn{background:transparent;border:1px solid rgba(212,163,115,0.25);border-radius:6px;padding:0;cursor:pointer;overflow:hidden;width:84px;height:56px;display:block;transition:border-color 0.2s}
+.gallery-thumb-btn:hover{border-color:#D4A373}
+.gallery-thumb{width:100%;height:100%;object-fit:cover;display:block;animation:fadeIn 0.25s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
 
 /* Stats */
-.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.stat-item{background:rgba(232,224,208,0.03);border-radius:4px;padding:6px 8px;text-align:center}
-.stat-val{font-size:16px;color:#D4A373;font-variant-numeric:tabular-nums}
-.stat-label{font-size:8px;color:#908878;letter-spacing:0.08em;margin-top:2px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-item{background:#141710;border:1px solid rgba(212,163,115,0.1);border-radius:6px;padding:8px 10px;text-align:center}
+.stat-val{font-size:18px;color:#D4A373;font-variant-numeric:tabular-nums;font-weight:500}
+.stat-label{font-size:14px;color:#b0a890;letter-spacing:0.04em;margin-top:4px}
 
 /* ─── Demo Tabs ─── */
-.demo-tabs{display:flex;height:42px;border-top:1px solid rgba(212,163,115,0.1);background:rgba(12,15,8,0.95);align-items:center;padding:0 8px;gap:4px;flex-shrink:0}
-.demo-tab{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;font-size:11px;color:#908878;cursor:pointer;transition:all 0.2s;border:1px solid transparent;letter-spacing:0.02em;white-space:nowrap}
-.demo-tab:hover{color:#e8e0d0;background:rgba(232,224,208,0.04)}
-.demo-tab.active{color:#D4A373;background:rgba(212,163,115,0.08);border-color:rgba(212,163,115,0.2)}
-.demo-tab .dt-num{font-weight:500;color:#D4A373;opacity:0.6}
-.demo-tab.active .dt-num{opacity:1}
+.demo-tabs{display:flex;height:46px;border-top:1px solid rgba(212,163,115,0.14);background:rgba(12,15,8,0.96);align-items:center;padding:0 10px;gap:6px;flex-shrink:0}
+.demo-tab{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;font-size:14px;color:#b0a890;cursor:pointer;transition:background 0.2s,color 0.2s,border-color 0.2s;border:1px solid transparent;letter-spacing:0.02em;white-space:nowrap}
+.demo-tab:hover{color:#e8e0d0;background:rgba(232,224,208,0.06)}
+.demo-tab.active{color:#D4A373;background:rgba(212,163,115,0.1);border-color:rgba(212,163,115,0.3)}
+.demo-tab .dt-num{font-weight:500;color:#D4A373}
 
-/* ─── Lightbox ─── */
-.lightbox{position:fixed;inset:0;background:rgba(12,15,8,0.92);display:flex;align-items:center;justify-content:center;z-index:200;cursor:pointer;animation:fadeIn 0.2s}
-.lightbox img{max-width:90vw;max-height:90vh;border-radius:8px;border:1px solid rgba(212,163,115,0.2)}
+/* ─── README / Demo Guide Panel ─── */
+.readme-panel{display:flex;flex-direction:column}
+.readme-panel .panel-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.readme-demo-badge{color:#D4A373;font-size:13px;letter-spacing:0.06em}
+.readme-content{font-size:14px;line-height:1.6;color:#e8e0d0;padding-right:4px}
+.readme-content h3{font-family:'Instrument Serif',Georgia,serif;font-size:19px;color:#e8e0d0;margin:0 0 8px;font-weight:400}
+.readme-content h4{font-size:14px;color:#D4A373;margin:12px 0 6px;text-transform:uppercase;letter-spacing:0.06em;font-weight:500}
+.readme-content p{margin:0 0 8px;color:#b0a890}
+.readme-content ul{margin:0 0 10px 18px;color:#b0a890}
+.readme-content li{margin:4px 0}
+.readme-content code{background:rgba(212,163,115,0.1);color:#e8c090;padding:1px 5px;border-radius:4px;font-size:13px}
+.readme-content pre{background:#0c0f08;border:1px solid rgba(212,163,115,0.18);border-radius:6px;padding:10px;margin:0 0 10px;overflow-x:auto}
+.readme-content pre code{background:none;padding:0;color:#D4A373;font-size:13px}
+.run-demo-btn{background:#606C38;color:#fefae0;border:1px solid transparent;border-radius:6px;padding:10px 14px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;cursor:pointer;letter-spacing:0.03em;transition:background 0.2s,border-color 0.2s;margin-bottom:10px;width:100%}
+.run-demo-btn:hover:not(:disabled){background:#4f5a2d;border-color:rgba(254,250,224,0.35)}
+.run-demo-btn:disabled{opacity:0.55;cursor:not-allowed}
+.prompt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.prompt-chip{background:#141710;border:1px solid rgba(212,163,115,0.25);border-radius:14px;padding:6px 12px;font-family:'DM Mono',monospace;font-size:13px;color:#e8e0d0;cursor:pointer;transition:background 0.2s,border-color 0.2s,color 0.2s;text-align:left}
+.prompt-chip:hover{border-color:#D4A373;color:#D4A373;background:rgba(212,163,115,0.08)}
+.demo-hint{background:rgba(212,163,115,0.07);border-left:3px solid #D4A373;border-radius:0 6px 6px 0;padding:10px 12px;font-size:14px;color:#b0a890;line-height:1.5;margin-top:8px}
+.demo-hint strong{color:#D4A373;font-weight:500}
+
+/* ─── Pattern Guides ─── */
+.guides-panel{display:flex;flex-direction:column;gap:8px}
+.guide-card{position:relative;background:#141710;border:1px solid rgba(212,163,115,0.16);border-radius:8px;padding:12px;transition:border-color 0.2s}
+.guide-card:hover{border-color:rgba(212,163,115,0.35)}
+.guide-card.match{border-color:rgba(143,163,88,0.5);background:#151b10}
+.guide-title{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#D4A373;margin-bottom:6px;padding-right:28px}
+.guide-title .gt-icon{font-size:14px}
+.guide-dismiss{position:absolute;top:8px;right:8px;background:transparent;border:1px solid transparent;color:#b0a890;font-size:18px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:4px;transition:color 0.2s,background 0.2s}
+.guide-dismiss:hover{color:#e8e0d0;background:rgba(212,163,115,0.14)}
+.guide-desc{font-size:14px;color:#b0a890;line-height:1.5;margin-bottom:10px}
+.guide-prompts{display:flex;flex-direction:column;gap:6px}
+.guide-prompt{font-family:'DM Mono',monospace;font-size:13px;color:#e8e0d0;background:#0c0f08;border:1px solid rgba(212,163,115,0.22);border-radius:8px;padding:7px 10px;cursor:pointer;transition:border-color 0.2s,color 0.2s;text-align:left;line-height:1.4;word-break:break-word}
+.guide-prompt:hover{border-color:#D4A373;color:#D4A373}
+.guide-empty{font-size:14px;color:#a09880;text-align:center;padding:12px 0}
+
+/* ─── Lightbox Modal ─── */
+.lightbox{position:fixed;inset:0;background:rgba(12,15,8,0.94);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;animation:fadeIn 0.2s}
+.lightbox-dialog{background:#151a10;border:1px solid rgba(212,163,115,0.35);border-radius:10px;padding:16px;max-width:92vw;max-height:92vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 64px rgba(0,0,0,0.6)}
+.lightbox-header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.lightbox-title{font-size:15px;font-weight:500;color:#e8e0d0}
+.lightbox-close{background:#141710;color:#e8e0d0;border:1px solid rgba(212,163,115,0.35);border-radius:6px;padding:6px 14px;font-family:'DM Mono',monospace;font-size:14px;cursor:pointer;transition:background 0.2s,border-color 0.2s}
+.lightbox-close:hover{background:rgba(212,163,115,0.14);border-color:#D4A373}
+.lightbox img{max-width:86vw;max-height:76vh;border-radius:6px;border:1px solid rgba(212,163,115,0.2);object-fit:contain}
 
 /* ─── Ended Overlay ─── */
-.ended-overlay{position:fixed;inset:0;background:rgba(12,15,8,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center}
-.ended-overlay h2{font-family:'Instrument Serif',Georgia,serif;font-size:28px;color:#e8e0d0;margin-bottom:8px}
-.ended-overlay p{font-size:13px;color:#908878;margin-bottom:24px}
-.ended-overlay a{color:#D4A373;text-decoration:none;font-size:13px;border:1px solid rgba(212,163,115,0.3);border-radius:8px;padding:10px 24px;transition:background 0.2s}
-.ended-overlay a:hover{background:rgba(212,163,115,0.08)}
+.ended-overlay{position:fixed;inset:0;background:rgba(12,15,8,0.94);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center;padding:24px}
+.ended-dialog{background:#151a10;border:1px solid rgba(212,163,115,0.3);border-radius:12px;padding:32px;max-width:420px;width:100%;display:flex;flex-direction:column;align-items:center}
+.ended-overlay h2{font-family:'Instrument Serif',Georgia,serif;font-size:30px;font-weight:400;color:#e8e0d0;margin-bottom:10px}
+.ended-overlay p{font-size:14px;color:#b0a890;margin-bottom:24px;line-height:1.55}
+.ended-actions{display:flex;flex-direction:column;gap:12px;width:100%;max-width:260px}
+.ended-overlay a{color:#D4A373;text-decoration:none;font-size:14px;border:1px solid rgba(212,163,115,0.4);border-radius:8px;padding:11px 20px;transition:background 0.2s}
+.ended-overlay a:hover{background:rgba(212,163,115,0.1);color:#e8e0d0}
+.ended-overlay .ended-restart-btn{background:#606C38;color:#fefae0;border:1px solid transparent;border-radius:8px;padding:11px 20px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;cursor:pointer;letter-spacing:0.04em;transition:background 0.2s,border-color 0.2s}
+.ended-overlay .ended-restart-btn:hover{background:#4f5a2d;border-color:rgba(254,250,224,0.35)}
 
 /* ─── Loading ─── */
-.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100vh - 49px)}
-.spinner{width:24px;height:24px;border:2px solid rgba(212,163,115,0.2);border-top-color:#D4A373;border-radius:50%;animation:spin 0.8s linear infinite}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center}
+.spinner{width:28px;height:28px;border:2px solid rgba(212,163,115,0.25);border-top-color:#D4A373;border-radius:50%;animation:spin 0.8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.loading-text{font-size:12px;color:#908878;margin-top:12px;letter-spacing:0.06em}
+.loading-text{font-size:15px;font-weight:400;color:#b0a890;margin-top:14px;letter-spacing:0.04em}
+
+/* ─── Reduced Motion ─── */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:0.001ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:0.001ms!important;
+    scroll-behavior:auto!important;
+  }
+  .llm-status .llm-dot,.spinner{animation:none!important}
+}
 
 /* ─── Responsive ─── */
 @media(max-width:768px){
-  .workspace{flex-direction:column}
-  .terminal-pane{flex:1;min-height:50vh}
-  .visual-panel{width:100%;max-width:none;min-width:0;border-left:none;border-top:1px solid rgba(212,163,115,0.1);max-height:40vh;overflow-y:auto}
+  .workspace{flex-direction:column;height:calc(100% - 46px)}
+  .terminal-pane{flex:1 1 55vh;min-height:35vh;padding:2px}
+  .visual-panel{width:100%;max-width:none;min-width:0;border-left:none;border-top:1px solid rgba(212,163,115,0.14);flex:0 0 auto;max-height:none;overflow:hidden}
+  .visual-panel-toggle{display:flex}
+  .visual-panel-content{display:none}
+  .visual-panel.expanded{flex:1 1 45vh}
+  .visual-panel.expanded .visual-panel-content{display:flex;max-height:45vh;overflow-y:auto}
   .demo-tabs{overflow-x:auto;scrollbar-width:none}
   .demo-tabs::-webkit-scrollbar{display:none}
-  .auth-form{flex-direction:column;align-items:center}
-  .auth-form input{width:100%;max-width:280px}
-  .auth-title{font-size:28px}
+  .auth-screen{padding:20px 16px}
+  .auth-form{flex-direction:column;align-items:stretch;width:100%;max-width:320px}
+  .auth-form input{width:100%}
+  .auth-title{font-size:32px}
   .header{padding:10px 16px}
-  .showcase-cards{flex-wrap:nowrap}
+  .rate-limit-box{padding:24px}
 }
 </style>
 </head>
 <body>
 
-<div class="header">
+<a href="#app" class="skip-link" id="skip-link">Skip to terminal</a>
+
+<header class="header">
   <a href="/" class="logo">selfware</a>
   <div class="status-bar" id="status-bar">
-    <span id="session-status"></span>
-    <span id="timer" class="timer"></span>
+    <span id="session-status" class="session-status">
+      <span id="session-status-dot" class="status-dot green" aria-hidden="true"></span>
+      <span id="session-status-text" role="status" aria-live="polite" aria-atomic="true">Ready</span>
+    </span>
+    <span id="header-llm-status" class="llm-status" style="display:none">
+      <span class="llm-dot" aria-hidden="true"></span>
+      <span id="header-llm-text">OpenRouter</span>
+    </span>
+    <span id="timer" class="timer" role="timer" aria-label="Session time remaining"></span>
+    <span id="timer-sr" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
   </div>
-  <a href="/">← Back</a>
-</div>
+  <nav class="header-nav" aria-label="Trial controls and site navigation">
+    <button type="button" id="sr-mode-toggle" class="sr-mode-toggle" role="switch" aria-checked="true">
+      <span class="sr-toggle-dot" aria-hidden="true"></span>
+      <span>Screen reader mode: <span class="sr-mode-state" id="sr-mode-state">ON</span></span>
+    </button>
+    <a href="/docs">Docs</a>
+    <a href="/">← Back</a>
+  </nav>
+</header>
 
-<div id="app"></div>
+<div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<main id="app" tabindex="-1"></main>
 
 <script>
 (function() {
   const $ = (id) => document.getElementById(id);
   const app = $("app");
-  const statusBar = $("session-status");
+  const statusDot = $("session-status-dot");
+  const statusText = $("session-status-text");
   const timerEl = $("timer");
+  const timerSrEl = $("timer-sr");
+  const skipLink = $("skip-link");
+  const srModeToggle = $("sr-mode-toggle");
+  const srModeState = $("sr-mode-state");
+  const srAnnouncer = $("sr-announcer");
 
   let state = "auth"; // auth | loading | queue | terminal | ended
   let token = null;
+  const TOKEN_KEY = "selfwareTrialToken";
+  const SR_MODE_KEY = "selfwareScreenReaderMode";
   let ws = null;
   let term = null;
   let fitAddon = null;
@@ -169,6 +325,111 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
   let timerInterval = null;
   let activeDemo = "demo-1-bugs";
   const SESSION_MAX = 15 * 60; // seconds
+
+  // ─── Reduced Motion & Screen Reader Mode Persistence ──────
+  const reduceMotionQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : { matches: false, addEventListener: null };
+
+  let screenReaderMode = (() => {
+    try {
+      const saved = localStorage.getItem(SR_MODE_KEY);
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  })();
+
+  function syncSrModeUi(announce) {
+    if (srModeToggle) {
+      srModeToggle.setAttribute("aria-checked", screenReaderMode ? "true" : "false");
+    }
+    if (srModeState) {
+      srModeState.textContent = screenReaderMode ? "ON" : "OFF";
+    }
+    if (term) {
+      term.options.screenReaderMode = screenReaderMode;
+    }
+    if (announce && srAnnouncer) {
+      srAnnouncer.textContent = screenReaderMode
+        ? "Terminal screen reader mode enabled."
+        : "Terminal screen reader mode disabled.";
+    }
+  }
+
+  if (srModeToggle) {
+    syncSrModeUi(false);
+    srModeToggle.addEventListener("click", () => {
+      screenReaderMode = !screenReaderMode;
+      try {
+        localStorage.setItem(SR_MODE_KEY, screenReaderMode ? "true" : "false");
+      } catch {}
+      syncSrModeUi(true);
+    });
+  }
+
+  if (reduceMotionQuery && typeof reduceMotionQuery.addEventListener === "function") {
+    reduceMotionQuery.addEventListener("change", (e) => {
+      if (term) {
+        term.options.cursorBlink = !e.matches;
+      }
+    });
+  }
+
+  if (skipLink) {
+    skipLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (state === "terminal" && term) {
+        term.focus();
+      } else {
+        const emailInput = $("email-input");
+        if (emailInput) emailInput.focus();
+        else if (app) app.focus();
+      }
+    });
+  }
+
+  function setSessionStatus(color, label) {
+    if (statusDot) statusDot.className = "status-dot " + color;
+    if (statusText && statusText.textContent !== label) {
+      statusText.textContent = label;
+    }
+  }
+
+  // ─── Focus Trap Helper for Modal Dialogs ──────────────────
+  function trapFocusInModal(modalEl, onEscape) {
+    function getFocusable() {
+      return Array.from(
+        modalEl.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+    }
+    function handleKeydown(e) {
+      if (e.key === "Escape" && typeof onEscape === "function") {
+        e.preventDefault();
+        onEscape();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", handleKeydown);
+    return () => document.removeEventListener("keydown", handleKeydown);
+  }
 
   // ─── Activity feed state ──────────────────────────────────
   const activityItems = [];
@@ -183,7 +444,355 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
     { id: "demo-2-security", num: 2, name: "Security", desc: "Audit 4 vulnerabilities" },
     { id: "demo-3-tests", num: 3, name: "Tests", desc: "Generate unit tests" },
     { id: "demo-4-feature", num: 4, name: "Feature", desc: "Implement search function" },
+    { id: "demo-5-incident", num: 5, name: "Incident", desc: "Triage a production crash" },
   ];
+
+  // ─── Demo README content (trusted static HTML) ─────────────
+  const DEMO_READMES = {
+    "demo-1-bugs": `<h3>Weather CLI — Bug Fixing Demo</h3>
+<p>A small Rust project with a few bugs for you to find and fix using selfware.</p>
+<h4>Try this command</h4>
+<pre><code>selfware -p "find and fix all bugs, then run cargo test to verify" --no-tui</code></pre>
+<h4>Known issues</h4>
+<ul>
+<li>Wrong temperature conversion formula</li>
+<li>Off-by-one error in average calculation</li>
+<li>Unused import warning</li>
+</ul>`,
+    "demo-2-security": `<h3>API Handler — Security Audit Demo</h3>
+<p>A small Rust API handler with several security vulnerabilities. Can selfware find and fix them all?</p>
+<h4>Try this command</h4>
+<pre><code>selfware -p "perform a security audit and fix all vulnerabilities" --no-tui</code></pre>
+<h4>What to look for</h4>
+<ul>
+<li>Hardcoded secrets</li>
+<li>Path traversal in file serving</li>
+<li>Unsafe memory access</li>
+<li>Missing input validation</li>
+</ul>`,
+    "demo-3-tests": `<h3>String Utils — Test Generation Demo</h3>
+<p>A small Rust library with 3 string utility functions and zero tests. Can selfware generate comprehensive coverage?</p>
+<h4>Try this command</h4>
+<pre><code>selfware -p "generate unit tests for all functions, cover edge cases, run cargo test" --no-tui</code></pre>
+<h4>Functions</h4>
+<ul>
+<li><code>reverse(s)</code> — reverse a string</li>
+<li><code>is_palindrome(s)</code> — case-insensitive, ignores non-alphanumeric</li>
+<li><code>word_count(s)</code> — count whitespace-delimited words</li>
+</ul>`,
+    "demo-4-feature": `<h3>Mini-Grep — Build a Feature Demo</h3>
+<p>A small Rust CLI that searches for a pattern in text. The <code>search</code> function is stubbed with <code>todo!()</code> — can selfware implement it?</p>
+<h4>Try this command</h4>
+<pre><code>selfware -p "implement the search function based on the README spec, add tests, verify" --no-tui</code></pre>
+<h4>Specification</h4>
+<ul>
+<li>Return <code>Vec&lt;SearchResult&gt;</code> with 1-based line_number</li>
+<li>Support case-sensitive and case-insensitive matching</li>
+<li>Handle empty query and contents gracefully</li>
+</ul>`,
+    "demo-5-incident": `<h3>Incident Triage Demo</h3>
+<p>A view-counter service is restart-looping in production. Find the root cause, ship a fix, and add a regression test.</p>
+<h4>Try this command</h4>
+<pre><code>selfware -p "read logs/incident.log and logs/stack-trace.txt, fix src/main.rs, add a regression test" --no-tui</code></pre>
+<h4>What you have</h4>
+<ul>
+<li><code>logs/incident.log</code> — 30 lines of production logs</li>
+<li><code>logs/stack-trace.txt</code> — panic backtrace</li>
+<li><code>src/main.rs</code> — the service code</li>
+</ul>
+<p><em>Hint: the crash happens at exactly the same total every time.</em></p>`
+  };
+
+  // ─── Suggested commands for each demo ─────────────────────
+  const DEMO_COMMANDS = {
+    "demo-1-bugs": `selfware -p "find and fix all bugs in this Rust project, then run cargo test to verify" --no-tui`,
+    "demo-2-security": `selfware -p "perform a security audit of this Rust project and fix all vulnerabilities" --no-tui`,
+    "demo-3-tests": `selfware -p "generate unit tests for all functions in src/lib.rs, cover edge cases, run cargo test to verify" --no-tui`,
+    "demo-4-feature": `selfware -p "implement the search function based on the README spec, add tests, verify" --no-tui`,
+    "demo-5-incident": `selfware -p "read logs/incident.log and logs/stack-trace.txt to understand the failure, fix the root cause in src/main.rs, and add a regression test" --no-tui`
+  };
+
+  // ─── Quick prompt chips for each demo ─────────────────────
+  const DEMO_CHIPS = {
+    "demo-1-bugs": [
+      { label: "Explain the bugs", cmd: `selfware -p "explain the 3 bugs in this project" --no-tui` },
+      { label: "Run cargo test", cmd: "cargo test" },
+      { label: "Show me the fix", cmd: `selfware -p "show me the fix for each bug" --no-tui` },
+    ],
+    "demo-2-security": [
+      { label: "List vulnerabilities", cmd: `selfware -p "list the security vulnerabilities in this project" --no-tui` },
+      { label: "Run cargo check", cmd: "cargo check" },
+      { label: "Show me the fix", cmd: `selfware -p "show me how to fix each vulnerability" --no-tui` },
+    ],
+    "demo-3-tests": [
+      { label: "Explain the functions", cmd: `selfware -p "explain the functions in src/lib.rs" --no-tui` },
+      { label: "Run cargo test", cmd: "cargo test" },
+      { label: "Add edge cases", cmd: `selfware -p "add more edge-case tests for empty strings and unicode" --no-tui` },
+    ],
+    "demo-4-feature": [
+      { label: "Explain the spec", cmd: `selfware -p "explain the search function spec" --no-tui` },
+      { label: "Run cargo test", cmd: "cargo test" },
+      { label: "Implement step by step", cmd: `selfware -p "implement the search function step by step" --no-tui` },
+    ],
+    "demo-5-incident": [
+      { label: "Read the logs", cmd: "cat logs/incident.log" },
+      { label: "Read stack trace", cmd: "cat logs/stack-trace.txt" },
+      { label: "Show root cause", cmd: `selfware -p "explain the root cause of the restart loop" --no-tui` },
+    ],
+  };
+
+  // ─── Per-demo hints ───────────────────────────────────────
+  const DEMO_HINTS = {
+    "demo-1-bugs": "Try: run cargo test first to see the failures, then let selfware fix them.",
+    "demo-2-security": "Try: ask selfware to explain why each vulnerability is dangerous.",
+    "demo-3-tests": "Try: run cargo test after generating tests to see the coverage report.",
+    "demo-4-feature": "Try: read the README spec, then ask selfware to implement and verify.",
+    "demo-5-incident": "Try: inspect the logs before asking selfware for the fix."
+  };
+
+  // ─── Pattern-aware instruction guides ─────────────────────
+  const PATTERN_GUIDES = {
+    "demo-1-bugs": [
+      {
+        icon: "🐛", title: "Rust debugging checklist",
+        desc: "A lightweight pattern small models can follow to isolate Rust bugs.",
+        prompts: [
+          `selfware -p "run cargo test, identify the first failing test, and explain the root cause" --no-tui`,
+          `selfware -p "for each failing test, trace the bug to the exact line and propose a minimal fix" --no-tui`,
+        ]
+      },
+      {
+        icon: "🔍", title: "Common Rust bug patterns",
+        desc: "Prompt templates for off-by-one, conversion, and unused-import issues.",
+        prompts: [
+          `selfware -p "scan src/main.rs and src/lib.rs for off-by-one errors and wrong conversions" --no-tui`,
+          `selfware -p "explain why each failing test fails before editing any code" --no-tui`,
+        ]
+      }
+    ],
+    "demo-2-security": [
+      {
+        icon: "🔒", title: "Security audit checklist",
+        desc: "Structured prompts that guide small models through a basic audit.",
+        prompts: [
+          `selfware -p "list every hardcoded secret, path-traversal risk, unsafe block, and missing input validation" --no-tui`,
+          `selfware -p "for each vulnerability found, explain the exploit scenario and the safest fix" --no-tui`,
+        ]
+      },
+      {
+        icon: "🛡️", title: "Safe Rust patterns",
+        desc: "Prompts to replace unsafe or naive patterns with safe alternatives.",
+        prompts: [
+          `selfware -p "replace any unsafe code with safe Rust equivalents and add tests" --no-tui`,
+          `selfware -p "sanitize all user-facing file paths and inputs" --no-tui`,
+        ]
+      }
+    ],
+    "demo-3-tests": [
+      {
+        icon: "🧪", title: "Edge-case test patterns",
+        desc: "Helps small models generate thorough tests for string utilities.",
+        prompts: [
+          `selfware -p "generate tests for empty strings, unicode, whitespace, and palindromes" --no-tui`,
+          `selfware -p "for each function, write one happy-path, one edge-case, and one error-case test" --no-tui`,
+        ]
+      }
+    ],
+    "demo-4-feature": [
+      {
+        icon: "📐", title: "Spec-driven implementation",
+        desc: "Break a feature request into read-spec → plan → implement → test.",
+        prompts: [
+          `selfware -p "read README.md, restate the spec in your own words, then implement search()" --no-tui`,
+          `selfware -p "implement search() step by step and verify each case with a unit test" --no-tui`,
+        ]
+      }
+    ],
+    "demo-5-incident": [
+      {
+        icon: "🚨", title: "Incident triage flow",
+        desc: "A repeatable pattern: logs → stack trace → root cause → fix → regression test.",
+        prompts: [
+          `selfware -p "summarize logs/incident.log and logs/stack-trace.txt, then identify the root cause" --no-tui`,
+          `selfware -p "fix the root cause and write a regression test that reproduces the crash" --no-tui`,
+        ]
+      }
+    ]
+  };
+
+  // Output-pattern guides are activated by matching terminal text.
+  const OUTPUT_PATTERN_GUIDES = [
+    {
+      pattern: /test result:.*FAILED|failures:/i,
+      icon: "❌", title: "Test failure guide",
+      desc: "cargo test failed. Isolate the first failure before fixing.",
+      prompts: [
+        `selfware -p "run cargo test and explain only the first failure" --no-tui`,
+        `selfware -p "show the minimal code change that fixes the first failing test" --no-tui`,
+      ]
+    },
+    {
+      pattern: /error\[E\d+\]|warning: unused|borrow of moved value/i,
+      icon: "🦀", title: "Rust compiler guide",
+      desc: "A compiler error appeared. Read it carefully before editing.",
+      prompts: [
+        `selfware -p "explain the most recent compiler error in plain English" --no-tui`,
+        `selfware -p "fix the root cause of the compiler error, not just the symptom" --no-tui`,
+      ]
+    },
+    {
+      pattern: /panic|thread.*panicked/i,
+      icon: "💥", title: "Panic guide",
+      desc: "A panic occurred. Find where it originated and why.",
+      prompts: [
+        `selfware -p "find the exact line that panicked and explain why" --no-tui`,
+        `selfware -p "add input validation or error handling to prevent this panic" --no-tui`,
+      ]
+    },
+    {
+      pattern: /Found \d+ (bug|issue|vulnerabilit)/i,
+      icon: "🔎", title: "Audit follow-up",
+      desc: "Issues were found. Fix them one at a time and verify.",
+      prompts: [
+        `selfware -p "fix the highest-severity issue first and explain the change" --no-tui`,
+        `selfware -p "after each fix, run cargo check or cargo test to verify" --no-tui`,
+      ]
+    },
+    {
+      pattern: /✕\s*Verification failed|Status:\s*✗\s*FAILED/i,
+      icon: "🚫", title: "Verification failed guide",
+      desc: "A selfware verification check failed. Review the report before retrying.",
+      prompts: [
+        `selfware -p "explain the verification failure report and which check failed" --no-tui`,
+        `selfware -p "fix the failing verification check, then rerun the verification" --no-tui`,
+      ]
+    },
+    {
+      pattern: /warning:/i,
+      icon: "⚠️", title: "Cargo warning guide",
+      desc: "A Cargo or Rust compiler warning appeared. Address warnings before they become errors.",
+      prompts: [
+        `selfware -p "explain the most recent compiler warning and how to fix it" --no-tui`,
+        `selfware -p "remove all unused imports and dead code warnings, then verify with cargo check" --no-tui`,
+      ]
+    },
+    {
+      pattern: /Model described intent but didn't act/i,
+      icon: "🤔", title: "Model confusion guide",
+      desc: "The model described what it wanted to do but didn't execute an action. Rephrase the prompt to be more explicit.",
+      prompts: [
+        `selfware -p "read the current file, then make the exact edit described in your plan" --no-tui`,
+        `selfware -p "do not just describe the fix — apply the code change and run cargo test" --no-tui`,
+      ]
+    },
+    {
+      pattern: /All\s+\d+\s+tests?\s+pass|All\s+\d+\s+security vulnerabilities fixed/i,
+      icon: "🎉", title: "Task completion guide",
+      desc: "All tests pass or all vulnerabilities are fixed. Review the summary and consider next steps.",
+      prompts: [
+        `selfware -p "summarize what was fixed and which tests now pass" --no-tui`,
+        `selfware -p "check for any remaining warnings or edge cases to harden" --no-tui`,
+      ]
+    }
+  ];
+
+  const matchedOutputPatterns = new Set();
+  const dismissedGuides = new Set();
+
+  async function logAnalytics(event, payload) {
+    try {
+      await fetch("/api/client-analytics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event, payload, url: location.href }),
+      });
+    } catch (err) {
+      // Silent: analytics must never break the trial experience.
+    }
+  }
+
+  function getActiveGuides() {
+    const guides = [];
+    const demoGuides = PATTERN_GUIDES[activeDemo] || [];
+    for (const g of demoGuides) guides.push({ ...g, match: false });
+    for (const g of OUTPUT_PATTERN_GUIDES) {
+      if (matchedOutputPatterns.has(g.title)) guides.push({ ...g, match: true });
+    }
+    return guides;
+  }
+
+  function detectOutputGuides(text) {
+    for (const g of OUTPUT_PATTERN_GUIDES) {
+      if (g.pattern.test(text)) matchedOutputPatterns.add(g.title);
+    }
+  }
+
+  let lastRenderedGuideKeys = [];
+
+  function renderGuides() {
+    const panel = $("guides-panel");
+    if (!panel) return;
+    const guides = getActiveGuides().filter(g => !dismissedGuides.has(g.title));
+    if (guides.length === 0) {
+      panel.innerHTML = `<p class="guide-empty">Select a demo to see pattern guides.</p>`;
+      lastRenderedGuideKeys = [];
+      return;
+    }
+
+    const guideKeys = guides.map(g => `${g.title}|${g.match ? 1 : 0}`);
+    const same = guideKeys.length === lastRenderedGuideKeys.length &&
+                 guideKeys.every((k, i) => k === lastRenderedGuideKeys[i]);
+    if (same) return;
+    lastRenderedGuideKeys = guideKeys;
+
+    panel.innerHTML = guides.map((g, i) => `
+      <div class="guide-card${g.match ? ' match' : ''}">
+        <button type="button" class="guide-dismiss" data-title="${escHtml(g.title)}" aria-label="Dismiss ${escHtml(g.title)}">×</button>
+        <h3 class="guide-title"><span class="gt-icon" aria-hidden="true">${escHtml(g.icon)}</span>${escHtml(g.title)}</h3>
+        <p class="guide-desc">${escHtml(g.desc)}</p>
+        <div class="guide-prompts">
+          ${g.prompts.map((p, j) => `<button type="button" class="guide-prompt" data-guide="${i}" data-prompt="${j}" data-cmd="${escHtml(p)}" aria-label="${escHtml(p)}" title="${escHtml(p)}">${escHtml(p.length > 55 ? p.slice(0, 52) + '...' : p)}</button>`).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    for (const g of guides) {
+      logAnalytics("guide_shown", { title: g.title, demo: activeDemo, match: g.match });
+    }
+
+    panel.querySelectorAll(".guide-prompt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const gi = parseInt(btn.dataset.guide, 10);
+        const pi = parseInt(btn.dataset.prompt, 10);
+        const guide = guides[gi];
+        if (guide && guide.prompts[pi]) {
+          logAnalytics("guide_prompt_clicked", { title: guide.title, prompt: guide.prompts[pi] });
+          submitCommand(guide.prompts[pi]);
+        }
+      });
+    });
+
+    panel.querySelectorAll(".guide-dismiss").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const title = btn.dataset.title;
+        if (!title) return;
+        dismissedGuides.add(title);
+        logAnalytics("guide_dismissed", { title, demo: activeDemo });
+        const card = btn.closest(".guide-card");
+        if (card) card.remove();
+        lastRenderedGuideKeys = getActiveGuides()
+          .filter(g => !dismissedGuides.has(g.title))
+          .map(g => `${g.title}|${g.match ? 1 : 0}`);
+        const remainingDismiss = panel.querySelector(".guide-dismiss");
+        if (remainingDismiss) {
+          remainingDismiss.focus();
+        } else {
+          panel.innerHTML = `<p class="guide-empty">All guides dismissed for this demo.</p>`;
+          if (term) term.focus();
+        }
+      });
+    });
+  }
 
   // ─── Render ─────────────────────────────────────────────────
   function render() {
@@ -197,58 +806,97 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
   function renderAuth() {
     app.innerHTML = `
       <div class="auth-screen">
-        <div class="auth-title">Try Selfware</div>
-        <div class="auth-sub">
+        <h1 class="auth-title">Try Selfware</h1>
+        <p class="auth-sub">
           Get an instant terminal with selfware pre-configured.
-          Choose from 4 demos: fix bugs, audit security, generate tests, or build a feature.
-        </div>
-        <form class="auth-form" id="auth-form">
-          <input type="email" id="email-input" placeholder="your@email.com" required autocomplete="email" />
+          Choose from 5 demos: fix bugs, audit security, generate tests, build a feature, or triage a production incident.
+        </p>
+        <form class="auth-form" id="auth-form" novalidate>
+          <div class="auth-field">
+            <label for="email-input" class="auth-label">Email address</label>
+            <input type="email" id="email-input" name="email" placeholder="your@email.com" required autocomplete="email" aria-describedby="auth-note auth-error" aria-invalid="false" />
+          </div>
           <button type="submit" id="start-btn">START</button>
         </form>
-        <div class="auth-error" id="auth-error"></div>
-        <div class="auth-note">
-          Session lasts 15 min. No signup required.<br>
-          Your email is only used for rate limiting.
-        </div>
-        <div class="showcase">
-          <div class="showcase-title">WHAT YOU CAN TRY</div>
-          <div class="showcase-cards">
-            <div class="showcase-card">
-              <div class="sc-icon">🐛</div>
-              <div class="sc-label">Bug Fixing</div>
-              <div class="sc-desc">Watch selfware find and fix 3 bugs in a weather CLI, then verify with tests.</div>
-            </div>
-            <div class="showcase-card">
-              <div class="sc-icon">🔒</div>
-              <div class="sc-label">Security Audit</div>
-              <div class="sc-desc">Selfware identifies hardcoded secrets, path traversal, and unsafe memory access.</div>
-            </div>
-            <div class="showcase-card">
-              <div class="sc-icon">🧪</div>
-              <div class="sc-label">Test Generation</div>
-              <div class="sc-desc">Generate comprehensive tests with edge cases for 5 string utility functions.</div>
-            </div>
-            <div class="showcase-card">
-              <div class="sc-icon">🔧</div>
-              <div class="sc-label">Build a Feature</div>
-              <div class="sc-desc">Implement a search function from a README spec in a mini-grep CLI.</div>
+        <div class="auth-error" id="auth-error" role="alert" aria-live="assertive" aria-atomic="true"></div>
+        <div class="rate-limit-overlay" id="rate-limit-overlay" role="dialog" aria-modal="true" aria-labelledby="rate-limit-title" aria-describedby="rate-limit-msg" style="display:none">
+          <div class="rate-limit-box">
+            <div class="rate-limit-icon" aria-hidden="true">⏳</div>
+            <h2 class="rate-limit-title" id="rate-limit-title">Session limit reached</h2>
+            <p class="rate-limit-msg" id="rate-limit-msg">Too many trial sessions started recently.</p>
+            <div class="rate-limit-timer" id="rate-limit-timer" role="timer" aria-label="Time until retry">--:--</div>
+            <p class="rate-limit-live" id="rate-limit-live" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div class="rate-limit-actions">
+              <button type="button" class="rate-limit-btn" id="rate-limit-retry" disabled>Try again</button>
+              <button type="button" class="rate-limit-secondary-btn" id="rate-limit-dismiss">Change email</button>
             </div>
           </div>
+        </div>
+        <p class="auth-note" id="auth-note">
+          Session lasts 15 min. No signup required.<br>
+          Your email is only used for rate limiting.
+        </p>
+        <div class="llm-status" id="llm-status" role="status" aria-live="polite">
+          <span class="llm-dot" aria-hidden="true"></span>
+          <span id="llm-status-text">Checking LLM…</span>
+        </div>
+        <section class="showcase" aria-labelledby="showcase-heading">
+          <h2 class="showcase-title" id="showcase-heading">WHAT YOU CAN TRY</h2>
+          <div class="showcase-cards">
+            <div class="showcase-card">
+              <div class="sc-icon" aria-hidden="true">🐛</div>
+              <h3 class="sc-label">Bug Fixing</h3>
+              <p class="sc-desc">Watch selfware find and fix 3 bugs in a weather CLI, then verify with tests.</p>
+            </div>
+            <div class="showcase-card">
+              <div class="sc-icon" aria-hidden="true">🔒</div>
+              <h3 class="sc-label">Security Audit</h3>
+              <p class="sc-desc">Selfware identifies hardcoded secrets, path traversal, and unsafe memory access.</p>
+            </div>
+            <div class="showcase-card">
+              <div class="sc-icon" aria-hidden="true">🧪</div>
+              <h3 class="sc-label">Test Generation</h3>
+              <p class="sc-desc">Generate comprehensive tests with edge cases for 3 string utility functions.</p>
+            </div>
+            <div class="showcase-card">
+              <div class="sc-icon" aria-hidden="true">🔧</div>
+              <h3 class="sc-label">Build a Feature</h3>
+              <p class="sc-desc">Implement a search function from a README spec in a mini-grep CLI.</p>
+            </div>
+            <div class="showcase-card">
+              <div class="sc-icon" aria-hidden="true">🚨</div>
+              <h3 class="sc-label">Incident Triage</h3>
+              <p class="sc-desc">Read a stack trace + production logs, find the root cause, fix it, write a regression test.</p>
+            </div>
+          </div>
+        </section>
+        <div class="auth-preview" aria-hidden="true">
+<span style="color:#8fa358">$</span> selfware analyze ./weather_cli<br>
+<span style="color:#b0a890">Scanning 12 Rust files (1,847 lines)...</span><br>
+<span style="color:#e57a5e">Found 3 issues:</span><br>
+<span style="color:#b0a890">&nbsp;&nbsp;1. Unchecked API response → panic on 404</span><br>
+<span style="color:#b0a890">&nbsp;&nbsp;2. Hardcoded API key in source</span><br>
+<span style="color:#b0a890">&nbsp;&nbsp;3. Missing timeout on HTTP client</span><br>
+<br>
+<span style="color:#8fa358">$</span> selfware -p "fix all issues, add tests" --no-tui<br>
+<span style="color:#D4A373">Architect → planning fixes across 4 modules</span><br>
+<span style="color:#8fa358">Coder → patching error handling</span><br>
+<span style="color:#e08a48">Tester → generating 12 regression tests</span><br>
+<span style="color:#8fa358">BLOOM — all 3 issues fixed. 12 tests pass.</span>
         </div>
       </div>`;
     $("auth-form").addEventListener("submit", handleStart);
     $("email-input").focus();
-    statusBar.innerHTML = '<span class="status-dot green"></span> Ready';
+    setSessionStatus("green", "Ready");
   }
 
   function renderLoading() {
     app.innerHTML = `
-      <div class="loading">
-        <div class="spinner"></div>
-        <div class="loading-text">Starting your container...</div>
+      <div class="loading" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <h1 class="loading-text">Starting your container...</h1>
       </div>`;
-    statusBar.innerHTML = '<span class="status-dot yellow"></span> Starting';
+    setSessionStatus("yellow", "Starting");
   }
 
   function renderQueue() {
@@ -258,73 +906,126 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
   function showQueue(position) {
     state = "queue";
     app.innerHTML = `
-      <div class="queue-screen">
-        <div class="queue-pos">#${position}</div>
-        <div class="queue-label">IN QUEUE</div>
-        <div class="queue-info">All containers are in use. You'll be connected when a slot opens.</div>
+      <div class="queue-screen" role="status" aria-live="polite">
+        <div class="queue-pos">#${escHtml(String(position))}</div>
+        <h1 class="queue-label">IN QUEUE</h1>
+        <p class="queue-info">All containers are in use. You'll be connected when a slot opens.</p>
       </div>`;
-    statusBar.innerHTML = '<span class="status-dot yellow"></span> Queued';
+    setSessionStatus("yellow", "Queued");
   }
 
   function renderTerminal() {
     app.innerHTML = `
+      <h1 class="sr-only">Selfware Interactive Terminal Session</h1>
       <div class="workspace" id="workspace">
-        <div class="terminal-pane" id="terminal-container"></div>
-        <div class="visual-panel" id="visual-panel">
-          <div class="panel-section">
-            <div class="panel-section-title">Activity</div>
-            <div class="activity-feed" id="activity-feed"></div>
+        <div class="terminal-pane" id="terminal-container" role="region" aria-label="Interactive terminal"></div>
+        <aside class="visual-panel" id="visual-panel" aria-label="Demo guides and live session activity">
+          <button class="visual-panel-toggle" id="visual-panel-toggle" type="button" aria-expanded="false" aria-controls="visual-panel-content">Show guides ▲</button>
+          <div class="visual-panel-content" id="visual-panel-content">
+            <section class="panel-section readme-panel" aria-labelledby="demo-guide-heading">
+              <h2 class="panel-section-title" id="demo-guide-heading">
+                <span>Demo Guide</span>
+                <span id="readme-demo-name" class="readme-demo-badge"></span>
+              </h2>
+              <button type="button" class="run-demo-btn" id="run-demo-btn">▶ Run this demo</button>
+              <div class="readme-content" id="readme-content"></div>
+              <div class="demo-hint" id="demo-hint"></div>
+              <div class="prompt-chips" id="prompt-chips"></div>
+            </section>
+            <section class="panel-section" aria-labelledby="pattern-guides-heading">
+              <h2 class="panel-section-title" id="pattern-guides-heading">Pattern Guides</h2>
+              <div class="guides-panel" id="guides-panel"></div>
+            </section>
+            <section class="panel-section" aria-labelledby="activity-heading">
+              <h2 class="panel-section-title" id="activity-heading">Activity</h2>
+              <div class="activity-feed" id="activity-feed" role="log" aria-live="polite" aria-relevant="additions" aria-atomic="false" aria-labelledby="activity-heading" tabindex="0">
+                <div class="activity-empty" id="activity-empty">Commands and agent steps appear here as they run.</div>
+              </div>
+            </section>
+            <section class="panel-section" aria-labelledby="screenshots-heading">
+              <h2 class="panel-section-title" id="screenshots-heading">Screenshots</h2>
+              <div class="gallery" id="gallery">
+                <p class="gallery-empty">Snapshots capture automatically on milestones.</p>
+              </div>
+            </section>
+            <section class="panel-section" aria-labelledby="stats-heading">
+              <h2 class="panel-section-title" id="stats-heading">Stats</h2>
+              <div class="stats-grid" id="stats-grid">
+                <div class="stat-item"><div class="stat-val" id="stat-steps">0</div><div class="stat-label">STEPS</div></div>
+                <div class="stat-item"><div class="stat-val" id="stat-files">0</div><div class="stat-label">FILES</div></div>
+                <div class="stat-item"><div class="stat-val" id="stat-tests">0</div><div class="stat-label">TESTS</div></div>
+                <div class="stat-item"><div class="stat-val" id="stat-time">0:00</div><div class="stat-label">ELAPSED</div></div>
+              </div>
+            </section>
           </div>
-          <div class="panel-section">
-            <div class="panel-section-title">Screenshots</div>
-            <div class="gallery" id="gallery"></div>
-          </div>
-          <div class="panel-section">
-            <div class="panel-section-title">Stats</div>
-            <div class="stats-grid" id="stats-grid">
-              <div class="stat-item"><div class="stat-val" id="stat-steps">0</div><div class="stat-label">STEPS</div></div>
-              <div class="stat-item"><div class="stat-val" id="stat-files">0</div><div class="stat-label">FILES</div></div>
-              <div class="stat-item"><div class="stat-val" id="stat-tests">0</div><div class="stat-label">TESTS</div></div>
-              <div class="stat-item"><div class="stat-val" id="stat-time">0:00</div><div class="stat-label">ELAPSED</div></div>
-            </div>
-          </div>
-        </div>
+        </aside>
       </div>
       <div class="demo-tabs" id="demo-tabs"></div>`;
 
-    statusBar.innerHTML = '<span class="status-dot green"></span> Connected';
+    setSessionStatus("green", "Connected");
 
-    // Render demo tabs
     renderDemoTabs();
+    renderReadmePanel();
+    renderGuides();
+    populateInitialActivityFeed();
+    renderGallery();
 
-    // Init xterm
+    // Keyboard navigation on the activity feed buffer (Home / End / PageUp / PageDown)
+    const feedEl = $("activity-feed");
+    if (feedEl) {
+      feedEl.addEventListener("keydown", (e) => {
+        if (e.key === "Home") {
+          e.preventDefault();
+          feedEl.scrollTop = 0;
+        } else if (e.key === "End") {
+          e.preventDefault();
+          feedEl.scrollTop = feedEl.scrollHeight;
+        }
+      });
+    }
+
+    // Mobile: toggle the visual/guides panel
+    const visualPanel = $("visual-panel");
+    const visualToggle = $("visual-panel-toggle");
+    if (visualPanel && visualToggle) {
+      visualToggle.addEventListener("click", () => {
+        const expanded = visualPanel.classList.toggle("expanded");
+        visualToggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+        visualToggle.textContent = expanded ? "Hide guides ▼" : "Show guides ▲";
+        if (fitAddon) fitAddon.fit();
+      });
+    }
+
+    // Init xterm with screenReaderMode enabled, >= 4.5:1 palette & minimumContrastRatio, and reduced-motion check
     term = new Terminal({
       fontFamily: "'DM Mono', 'Menlo', 'DejaVu Sans Mono', monospace",
       fontSize: 14,
-      lineHeight: 1.3,
-      cursorBlink: true,
+      lineHeight: 1.35,
+      screenReaderMode: screenReaderMode,
+      minimumContrastRatio: 4.5,
+      cursorBlink: !(reduceMotionQuery && reduceMotionQuery.matches),
       cursorStyle: "bar",
       theme: {
         background: "#0c0f08",
         foreground: "#e8e0d0",
         cursor: "#D4A373",
         cursorAccent: "#0c0f08",
-        selectionBackground: "rgba(212,163,115,0.3)",
+        selectionBackground: "rgba(212,163,115,0.32)",
         black: "#1a1d14",
-        red: "#c44",
-        green: "#606C38",
+        red: "#ee6666",
+        green: "#8fa358",
         yellow: "#D4A373",
-        blue: "#5a7a9a",
-        magenta: "#9a6a8a",
-        cyan: "#5a8a7a",
+        blue: "#7ca2c4",
+        magenta: "#c28eb2",
+        cyan: "#74ada0",
         white: "#e8e0d0",
-        brightBlack: "#4a4d3a",
-        brightRed: "#e66",
-        brightGreen: "#7a8a4a",
+        brightBlack: "#949884",
+        brightRed: "#ff8585",
+        brightGreen: "#a3b86c",
         brightYellow: "#e8c090",
-        brightBlue: "#7a9aba",
-        brightMagenta: "#ba8aaa",
-        brightCyan: "#7aaaa0",
+        brightBlue: "#98bce0",
+        brightMagenta: "#d8a8ca",
+        brightCyan: "#92cac0",
         brightWhite: "#fefae0",
       },
     });
@@ -336,9 +1037,9 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
 
     const container = $("terminal-container");
     term.open(container);
+    window._term = term; // exposed for e2e validation
     fitAddon.fit();
 
-    // Send initial size
     sendMsg({ type: "resize", cols: term.cols, rows: term.rows });
 
     term.onData((data) => {
@@ -351,8 +1052,8 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
 
     window.addEventListener("resize", handleResize);
 
-    // Start countdown
     sessionStart = Date.now();
+    expiryWarningsShown.clear();
     timerInterval = setInterval(updateTimer, 1000);
     updateTimer();
 
@@ -366,39 +1067,143 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
   function renderDemoTabs() {
     const tabsEl = $("demo-tabs");
     if (!tabsEl) return;
+    tabsEl.setAttribute("role", "tablist");
+    tabsEl.setAttribute("aria-label", "Demo scenarios");
     tabsEl.innerHTML = DEMOS.map(d => `
-      <div class="demo-tab${d.id === activeDemo ? ' active' : ''}" data-demo="${d.id}">
-        <span class="dt-num">${d.num}</span> ${d.name}
+      <div class="demo-tab${d.id === activeDemo ? ' active' : ''}" data-demo="${escHtml(d.id)}"
+           role="tab" id="demo-tab-${escHtml(d.id)}" aria-selected="${d.id === activeDemo ? 'true' : 'false'}"
+           tabindex="${d.id === activeDemo ? '0' : '-1'}" aria-controls="demo-panel-${escHtml(d.id)}">
+        <span class="dt-num">${d.num}</span> ${escHtml(d.name)}
       </div>
     `).join("");
-    tabsEl.querySelectorAll(".demo-tab").forEach(tab => {
+    const tabs = Array.from(tabsEl.querySelectorAll(".demo-tab"));
+    tabs.forEach(tab => {
       tab.addEventListener("click", () => {
-        const demo = tab.dataset.demo;
-        activeDemo = demo;
-        renderDemoTabs();
-        sendMsg({ type: "demo-select", demo });
+        selectDemo(tab.dataset.demo);
       });
     });
+    if (!tabsEl._kbBound) {
+      tabsEl._kbBound = true;
+      tabsEl.addEventListener("keydown", e => {
+        const currentTabs = Array.from(tabsEl.querySelectorAll(".demo-tab"));
+        const idx = currentTabs.findIndex(t => t.dataset.demo === activeDemo);
+        let next = -1;
+        if (e.key === "ArrowRight") next = (idx + 1) % currentTabs.length;
+        else if (e.key === "ArrowLeft") next = (idx - 1 + currentTabs.length) % currentTabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = currentTabs.length - 1;
+        if (next !== -1) {
+          e.preventDefault();
+          const nextId = currentTabs[next].dataset.demo;
+          selectDemo(nextId);
+          const freshTab = document.getElementById("demo-tab-" + nextId);
+          if (freshTab) freshTab.focus();
+        }
+      });
+    }
+  }
+
+  function selectDemo(demo) {
+    activeDemo = demo;
+    matchedOutputPatterns.clear();
+    renderDemoTabs();
+    renderReadmePanel();
+    renderGuides();
+    sendMsg({ type: "demo-select", demo });
+  }
+
+  function renderReadmePanel() {
+    const content = $("readme-content");
+    const title = $("readme-demo-name");
+    const btn = $("run-demo-btn");
+    const hint = $("demo-hint");
+    const chips = $("prompt-chips");
+    if (!content) return;
+
+    const demo = DEMOS.find(d => d.id === activeDemo);
+    if (title) title.textContent = demo ? demo.name.toUpperCase() : "";
+
+    content.innerHTML = DEMO_READMES[activeDemo] || "<p>Select a demo to see its guide.</p>";
+    content.setAttribute("role", "tabpanel");
+    content.setAttribute("id", "demo-panel-" + activeDemo);
+    content.setAttribute("aria-labelledby", "demo-tab-" + activeDemo);
+
+    const demoCmd = DEMO_COMMANDS[activeDemo] || "";
+    if (btn) {
+      btn.setAttribute("aria-label", demoCmd ? `Run this demo: ${demoCmd}` : "Run this demo");
+      btn.setAttribute("title", demoCmd);
+      btn.onclick = () => {
+        logAnalytics("run_demo_clicked", { demo: activeDemo });
+        if (demoCmd) submitCommand(demoCmd);
+      };
+    }
+
+    if (hint) {
+      const hintText = DEMO_HINTS[activeDemo] || "Use the chips below or type your own selfware command.";
+      hint.innerHTML = `<strong>Tip:</strong> ${escHtml(hintText)}`;
+    }
+
+    if (chips) {
+      const list = DEMO_CHIPS[activeDemo] || [];
+      chips.innerHTML = list.map(c =>
+        `<button type="button" class="prompt-chip" data-cmd="${escHtml(c.cmd)}" data-label="${escHtml(c.label)}" aria-label="${escHtml(c.label)}: ${escHtml(c.cmd)}" title="${escHtml(c.cmd)}">${escHtml(c.label)}</button>`
+      ).join("");
+      chips.querySelectorAll(".prompt-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          logAnalytics("demo_chip_clicked", { demo: activeDemo, label: chip.dataset.label || chip.textContent });
+          submitCommand(chip.dataset.cmd);
+        });
+      });
+    }
+  }
+
+  function submitCommand(cmd) {
+    if (!ws || ws.readyState !== WebSocket.OPEN || !term) return;
+    sendMsg({ type: "input", data: cmd + "\r\n" });
+    addActivity("info", "▶", cmd);
+    term.focus();
   }
 
   function renderEnded(reason) {
     if (timerInterval) clearInterval(timerInterval);
     window.removeEventListener("resize", handleResize);
     timerEl.textContent = "";
-    statusBar.innerHTML = '<span class="status-dot red"></span> Ended';
+    setSessionStatus("red", "Ended");
+
+    const existing = document.querySelector(".ended-overlay");
+    if (existing) existing.remove();
 
     const overlay = document.createElement("div");
     overlay.className = "ended-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "ended-title");
+    overlay.setAttribute("aria-describedby", "ended-reason");
+    const safeReason = escHtml(reason || "Your trial session has ended.");
     overlay.innerHTML = `
-      <h2>Session Ended</h2>
-      <p>${reason || "Your trial session has ended."}</p>
-      <a href="/">Back to selfware.design</a>
-      <br><br>
-      <a href="/try" style="border:none;font-size:11px;color:#908878">Start a new session</a>`;
+      <div class="ended-dialog">
+        <h2 id="ended-title">Session Ended</h2>
+        <p id="ended-reason">${safeReason}</p>
+        <div class="ended-actions">
+          <button type="button" class="ended-restart-btn" id="ended-restart">Start a new session</button>
+          <a href="/">Back to selfware.design</a>
+        </div>
+      </div>`;
     document.body.appendChild(overlay);
+
+    trapFocusInModal(overlay, null);
+    const restartBtn = overlay.querySelector("#ended-restart");
+    if (restartBtn) {
+      restartBtn.addEventListener("click", () => {
+        try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+        location.reload();
+      });
+      restartBtn.focus();
+    }
   }
 
   // ─── Timer ──────────────────────────────────────────────────
+  const expiryWarningsShown = new Set();
   function updateTimer() {
     if (!sessionStart) return;
     const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
@@ -406,9 +1211,26 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
     const min = Math.floor(remaining / 60);
     const sec = remaining % 60;
     timerEl.textContent = `${min}:${String(sec).padStart(2, "0")}`;
-    if (remaining <= 60) timerEl.style.color = "#c44";
+    if (remaining <= 60) timerEl.style.color = "#ee6666";
+    else if (remaining <= 120) timerEl.style.color = "#D4A373";
 
-    // Update elapsed stat
+    const thresholds = [
+      { at: 300, label: "5 minutes" },
+      { at: 120, label: "2 minutes" },
+      { at: 30,  label: "30 seconds" },
+    ];
+    for (const t of thresholds) {
+      if (remaining <= t.at && !expiryWarningsShown.has(t.at)) {
+        expiryWarningsShown.add(t.at);
+        if (term) {
+          term.write(`\r\n\x1b[33m⏳ Session ends in ${t.label}.\x1b[0m\r\n`);
+        }
+        if (timerSrEl) {
+          timerSrEl.textContent = `Session ends in ${t.label}.`;
+        }
+      }
+    }
+
     const elapsedStat = $("stat-time");
     if (elapsedStat) {
       const em = Math.floor(elapsed / 60);
@@ -417,8 +1239,7 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
     }
   }
 
-  // ─── Activity Feed Parser ─────────────────────────────────
-  // Buffer for accumulating terminal output text (stripped of ANSI)
+  // ─── Activity Feed Parser (Incremental Live Log) ──────────
   let outputBuffer = "";
 
   function stripAnsi(str) {
@@ -429,100 +1250,118 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
     const text = stripAnsi(raw);
     outputBuffer += text;
 
-    // Process complete lines
     const lines = outputBuffer.split("\n");
-    // Keep the last incomplete line in the buffer
     outputBuffer = lines.pop() || "";
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
 
-      // Step markers
       if (/📝\s*Step\s+(\d+)/i.test(trimmed)) {
         const m = trimmed.match(/📝\s*Step\s+(\d+)/i);
         stepCount = parseInt(m[1], 10);
         addActivity("info", "⟳", `Step ${stepCount} executing...`);
         updateStats();
-        captureScreenshot();
+        captureScreenshot(`Step ${stepCount} executing`);
       }
-      // Read file
       else if (/✔\s*Read\s+(.+)/i.test(trimmed)) {
         const m = trimmed.match(/✔\s*Read\s+(.+)/i);
         addActivity("success", "✔", `Read ${m[1].trim()}`);
       }
-      // Edited file
       else if (/✔\s*Edit(?:ed)?\s+(.+)/i.test(trimmed)) {
         const m = trimmed.match(/✔\s*Edit(?:ed)?\s+(.+)/i);
         addActivity("success", "✎", `Edited ${m[1].trim()}`);
         filesChanged++;
         updateStats();
       }
-      // Wrote file
-      else if (/✔\s*Wro?te?\s+(.+)/i.test(trimmed)) {
-        const m = trimmed.match(/✔\s*Wro?te?\s+(.+)/i);
+      else if (/✔\s*(?:Wrote|Written)\s+(.+)/i.test(trimmed)) {
+        const m = trimmed.match(/✔\s*(?:Wrote|Written)\s+(.+)/i);
         addActivity("success", "✎", `Wrote ${m[1].trim()}`);
         filesChanged++;
         updateStats();
       }
-      // Tests passed
       else if (/test result:.*(\d+)\s+passed/i.test(trimmed)) {
         const m = trimmed.match(/(\d+)\s+passed/i);
         testsPassed = parseInt(m[1], 10);
         addActivity("success", "✔", `Tests: ${testsPassed} passed`);
         updateStats();
-        captureScreenshot();
+        captureScreenshot(`Tests: ${testsPassed} passed`);
       }
-      // Verification
       else if (/✔\s*Verification/i.test(trimmed)) {
         addActivity("success", "✔", "Verification passed");
-        captureScreenshot();
+        captureScreenshot("Verification passed");
       }
       else if (/✕\s*Verification/i.test(trimmed)) {
         addActivity("error", "✕", "Verification failed");
-        captureScreenshot();
+        captureScreenshot("Verification failed");
       }
-      // Thinking
       else if (/^Thinking:/i.test(trimmed)) {
-        const thought = trimmed.slice(9).trim().slice(0, 60);
-        addActivity("thinking", "🧠", thought || "...");
+        const thought = trimmed.slice(9).trim().slice(0, 80);
+        addActivity("thinking", "🧠", thought || "Thinking...");
       }
-      // Bash / command execution
       else if (/✔\s*Bash\s*\(/i.test(trimmed) || /✔\s*Ran\s+/i.test(trimmed)) {
-        addActivity("success", "▶", trimmed.slice(0, 60));
+        addActivity("success", "▶", trimmed.slice(0, 80));
       }
-      // Found bugs/issues
       else if (/found\s+(\d+)\s+(bug|issue|vulnerabilit)/i.test(trimmed)) {
         const m = trimmed.match(/found\s+(\d+)\s+(bug|issue|vulnerabilit\w*)/i);
         addActivity("info", "🔍", `Found ${m[1]} ${m[2]}${parseInt(m[1]) > 1 ? "s" : ""}`);
       }
-      // Fixed
       else if (/✔\s*Fixed/i.test(trimmed)) {
-        addActivity("success", "✔", trimmed.slice(0, 60));
+        addActivity("success", "✔", trimmed.slice(0, 80));
       }
     }
   }
 
-  function addActivity(type, icon, text) {
-    activityItems.push({ type, icon, text });
-    // Keep max 50 items
-    if (activityItems.length > 50) activityItems.shift();
-    renderActivityFeed();
+  function createActivityNode(item) {
+    const row = document.createElement("div");
+    row.className = `activity-item ${item.type}`;
+    const iconSpan = document.createElement("span");
+    iconSpan.className = "ai-icon";
+    iconSpan.setAttribute("aria-hidden", "true");
+    iconSpan.textContent = item.icon;
+    const textSpan = document.createElement("span");
+    textSpan.className = "ai-text";
+    textSpan.textContent = item.text;
+    row.appendChild(iconSpan);
+    row.appendChild(textSpan);
+    return row;
   }
 
-  function renderActivityFeed() {
+  function populateInitialActivityFeed() {
     const feed = $("activity-feed");
     if (!feed) return;
-    // Only render last 20 for performance
-    const items = activityItems.slice(-20);
-    feed.innerHTML = items.map(item =>
-      `<div class="activity-item ${item.type}"><span class="ai-icon">${item.icon}</span><span class="ai-text">${escHtml(item.text)}</span></div>`
-    ).join("");
+    if (activityItems.length === 0) return;
+    feed.innerHTML = "";
+    for (const item of activityItems.slice(-20)) {
+      feed.appendChild(createActivityNode(item));
+    }
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function addActivity(type, icon, text) {
+    const item = { type, icon, text };
+    activityItems.push(item);
+    if (activityItems.length > 50) activityItems.shift();
+
+    const feed = $("activity-feed");
+    if (!feed) return;
+    const emptyEl = $("activity-empty");
+    if (emptyEl) emptyEl.remove();
+
+    feed.appendChild(createActivityNode(item));
+    while (feed.children.length > 20) {
+      feed.removeChild(feed.firstElementChild);
+    }
     feed.scrollTop = feed.scrollHeight;
   }
 
   function escHtml(s) {
-    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function updateStats() {
@@ -534,57 +1373,254 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
     if (t) t.textContent = testsPassed;
   }
 
-  // ─── Screenshot Auto-Capture ──────────────────────────────
-  function captureScreenshot() {
+  // ─── Screenshot Auto-Capture & Accessible Lightbox ────────
+  function captureScreenshot(caption) {
     if (!term) return;
-    // xterm.js renders to canvas elements inside the terminal container
-    const container = $("terminal-container");
-    if (!container) return;
-    const canvas = container.querySelector("canvas");
-    if (!canvas) return;
+    const label = caption || "Terminal snapshot";
+    setTimeout(() => {
+      if (!term) return;
+      const container = $("terminal-container");
+      if (!container) return;
 
-    try {
-      const dataUrl = canvas.toDataURL("image/png");
-      screenshots.push(dataUrl);
-      // Keep max 12 screenshots
-      if (screenshots.length > 12) screenshots.shift();
-      renderGallery();
-    } catch (e) {
-      // Canvas may be tainted or unavailable
-    }
+      try {
+        let dataUrl = null;
+        const liveCanvas = container.querySelector("canvas");
+        if (liveCanvas && liveCanvas.width > 0 && liveCanvas.height > 0) {
+          dataUrl = liveCanvas.toDataURL("image/png");
+        } else if (term.buffer && term.buffer.active) {
+          const snapCanvas = document.createElement("canvas");
+          snapCanvas.width = 640;
+          snapCanvas.height = 380;
+          const ctx = snapCanvas.getContext("2d");
+          ctx.fillStyle = "#0c0f08";
+          ctx.fillRect(0, 0, snapCanvas.width, snapCanvas.height);
+          ctx.fillStyle = "#151a10";
+          ctx.fillRect(0, 0, snapCanvas.width, 32);
+          ctx.fillStyle = "#D4A373";
+          ctx.font = "500 13px 'DM Mono', monospace";
+          ctx.fillText("selfware · " + label, 14, 21);
+
+          const buf = term.buffer.active;
+          const maxRows = Math.min(term.rows || 20, 18);
+          const startRow = Math.max(0, buf.baseY);
+          ctx.fillStyle = "#e8e0d0";
+          ctx.font = "13px 'DM Mono', monospace";
+          let y = 56;
+          for (let r = 0; r < maxRows; r++) {
+            const line = buf.getLine(startRow + r);
+            if (!line) continue;
+            const text = line.translateToString(true);
+            if (text) {
+              ctx.fillText(text.slice(0, 74), 14, y);
+            }
+            y += 18;
+          }
+          dataUrl = snapCanvas.toDataURL("image/png");
+        }
+
+        if (dataUrl) {
+          screenshots.push({ src: dataUrl, label });
+          if (screenshots.length > 12) screenshots.shift();
+          renderGallery();
+        }
+      } catch (e) {
+        // Canvas may be tainted or unavailable
+      }
+    }, 40);
   }
 
   function renderGallery() {
     const gallery = $("gallery");
     if (!gallery) return;
-    gallery.innerHTML = screenshots.map((src, i) =>
-      `<img class="gallery-thumb" src="${src}" alt="Screenshot ${i + 1}" data-idx="${i}" />`
-    ).join("");
-    gallery.querySelectorAll(".gallery-thumb").forEach(img => {
-      img.addEventListener("click", () => showLightbox(img.src));
+    if (screenshots.length === 0) {
+      gallery.innerHTML = `<p class="gallery-empty">Snapshots capture automatically on milestones.</p>`;
+      return;
+    }
+    gallery.innerHTML = screenshots.map((shot, i) => `
+      <button type="button" class="gallery-thumb-btn" data-idx="${i}" aria-label="View screenshot ${i + 1}: ${escHtml(shot.label)}" title="Screenshot ${i + 1}: ${escHtml(shot.label)}">
+        <img class="gallery-thumb" src="${shot.src}" alt="Screenshot ${i + 1}: ${escHtml(shot.label)}" />
+      </button>
+    `).join("");
+    gallery.querySelectorAll(".gallery-thumb-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        const shot = screenshots[idx];
+        if (shot) showLightbox(shot, idx, btn);
+      });
     });
   }
 
-  function showLightbox(src) {
+  function showLightbox(shot, idx, triggerEl) {
+    const existing = document.querySelector(".lightbox");
+    if (existing) existing.remove();
+
+    const titleText = `Screenshot ${idx + 1}: ${shot.label}`;
     const lb = document.createElement("div");
     lb.className = "lightbox";
-    lb.innerHTML = `<img src="${src}" alt="Screenshot" />`;
-    lb.addEventListener("click", () => lb.remove());
-    document.addEventListener("keydown", function handler(e) {
-      if (e.key === "Escape") { lb.remove(); document.removeEventListener("keydown", handler); }
+    lb.setAttribute("role", "dialog");
+    lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-labelledby", "lightbox-title");
+    lb.innerHTML = `
+      <div class="lightbox-dialog">
+        <div class="lightbox-header">
+          <h2 class="lightbox-title" id="lightbox-title">${escHtml(titleText)}</h2>
+          <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close screenshot preview">Close ×</button>
+        </div>
+        <img src="${shot.src}" alt="${escHtml(titleText)}" />
+      </div>`;
+
+    let releaseTrap = null;
+    function closeLightbox() {
+      if (releaseTrap) releaseTrap();
+      lb.remove();
+      if (triggerEl && typeof triggerEl.focus === "function") {
+        triggerEl.focus();
+      }
+    }
+
+    lb.addEventListener("click", (e) => {
+      if (e.target === lb) closeLightbox();
     });
     document.body.appendChild(lb);
+    releaseTrap = trapFocusInModal(lb, closeLightbox);
+
+    const closeBtn = lb.querySelector("#lightbox-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeLightbox);
+      closeBtn.focus();
+    }
+  }
+
+  // ─── Rate Limit Overlay ─────────────────────────────────────
+  let rateLimitTimer = null;
+  let releaseRateLimitTrap = null;
+
+  function formatDuration(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function formatSpokenDuration(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    if (m > 0 && s > 0) return `${m} minute${m === 1 ? "" : "s"} ${s} second${s === 1 ? "" : "s"}`;
+    if (m > 0) return `${m} minute${m === 1 ? "" : "s"}`;
+    return `${s} second${s === 1 ? "" : "s"}`;
+  }
+
+  function closeRateLimitOverlay() {
+    const overlay = $("rate-limit-overlay");
+    if (overlay) overlay.style.display = "none";
+    if (rateLimitTimer) {
+      clearInterval(rateLimitTimer);
+      rateLimitTimer = null;
+    }
+    if (releaseRateLimitTrap) {
+      releaseRateLimitTrap();
+      releaseRateLimitTrap = null;
+    }
+    const emailInput = $("email-input");
+    if (emailInput) emailInput.focus();
+  }
+
+  function showRateLimitOverlay(message, retryAfter, type) {
+    const overlay = $("rate-limit-overlay");
+    const msgEl = $("rate-limit-msg");
+    const rlTimerEl = $("rate-limit-timer");
+    const rlLiveEl = $("rate-limit-live");
+    const retryBtn = $("rate-limit-retry");
+    const dismissBtn = $("rate-limit-dismiss");
+    if (!overlay || !msgEl || !rlTimerEl || !retryBtn) return;
+
+    msgEl.textContent = message + (type === "email" ? ". Try a different email or wait." : ". Please wait before starting another session.");
+    overlay.style.display = "flex";
+
+    let remaining = Math.max(0, Number(retryAfter) || 0);
+    rlTimerEl.textContent = formatDuration(remaining);
+    retryBtn.disabled = remaining > 0;
+    retryBtn.textContent = "Try again";
+
+    if (rlLiveEl) {
+      rlLiveEl.textContent = remaining > 0
+        ? `Cooldown active: ${formatSpokenDuration(remaining)} remaining.`
+        : "Cooldown complete. Ready to try again.";
+    }
+
+    if (releaseRateLimitTrap) releaseRateLimitTrap();
+    releaseRateLimitTrap = trapFocusInModal(overlay, closeRateLimitOverlay);
+
+    if (dismissBtn) {
+      dismissBtn.onclick = closeRateLimitOverlay;
+    }
+
+    if (remaining > 0 && dismissBtn) {
+      dismissBtn.focus();
+    } else {
+      retryBtn.focus();
+    }
+
+    if (rateLimitTimer) clearInterval(rateLimitTimer);
+    if (remaining > 0) {
+      rateLimitTimer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          remaining = 0;
+          clearInterval(rateLimitTimer);
+          rateLimitTimer = null;
+          rlTimerEl.textContent = "Ready";
+          retryBtn.disabled = false;
+          retryBtn.textContent = "Try again";
+          if (rlLiveEl) {
+            rlLiveEl.textContent = "Cooldown complete. Ready to try again.";
+          }
+          if (overlay.contains(document.activeElement)) {
+            retryBtn.focus();
+          }
+        } else {
+          rlTimerEl.textContent = formatDuration(remaining);
+          if (rlLiveEl && (remaining % 30 === 0 || remaining === 10)) {
+            rlLiveEl.textContent = `${formatSpokenDuration(remaining)} remaining before retry.`;
+          }
+        }
+      }, 1000);
+    }
+
+    retryBtn.onclick = () => {
+      closeRateLimitOverlay();
+      handleStart({ preventDefault: () => {}, target: $("auth-form") });
+    };
   }
 
   // ─── Auth ───────────────────────────────────────────────────
   async function handleStart(e) {
     e.preventDefault();
-    const email = $("email-input").value.trim();
+    const emailInput = $("email-input");
+    const email = emailInput ? emailInput.value.trim() : "";
     const errEl = $("auth-error");
     const btn = $("start-btn");
 
-    if (!email) { errEl.textContent = "Email required"; return; }
+    if (!email) {
+      errEl.textContent = "Email required";
+      if (emailInput) {
+        emailInput.setAttribute("aria-invalid", "true");
+        emailInput.focus();
+      }
+      return;
+    }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errEl.textContent = "Please enter a valid email address.";
+      if (emailInput) {
+        emailInput.setAttribute("aria-invalid", "true");
+        emailInput.focus();
+      }
+      return;
+    }
+
+    if (emailInput) emailInput.setAttribute("aria-invalid", "false");
     btn.disabled = true;
     btn.textContent = "STARTING...";
     errEl.textContent = "";
@@ -597,13 +1633,19 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
       });
       const data = await res.json();
       if (!res.ok) {
-        errEl.textContent = data.error || "Failed to start session";
+        if (res.status === 429 && data.retryAfter) {
+          showRateLimitOverlay(data.error || "Rate limit reached", data.retryAfter, data.type || "ip");
+        } else {
+          errEl.textContent = data.error || "Failed to start session";
+          if (emailInput) emailInput.setAttribute("aria-invalid", "true");
+        }
         btn.disabled = false;
         btn.textContent = "START";
         return;
       }
 
       token = data.token;
+      try { sessionStorage.setItem(TOKEN_KEY, token); } catch {}
 
       if (data.queued) {
         showQueue(data.position);
@@ -615,6 +1657,7 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
       }
     } catch (err) {
       errEl.textContent = "Network error. Please try again.";
+      if (emailInput) emailInput.setAttribute("aria-invalid", "true");
       btn.disabled = false;
       btn.textContent = "START";
     }
@@ -644,8 +1687,11 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
         case "output":
           if (term) {
             term.write(msg.data);
-            // Parse for activity feed
             parseActivityFromOutput(msg.data);
+          }
+          if (typeof msg.data === "string") {
+            detectOutputGuides(msg.data);
+            renderGuides();
           }
           break;
 
@@ -657,9 +1703,13 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
           if (term) {
             term.write(`\r\n\x1b[33m⚠ ${msg.message}\x1b[0m\r\n`);
           }
+          if (timerSrEl && msg.message) {
+            timerSrEl.textContent = String(msg.message);
+          }
           break;
 
         case "terminated":
+          try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
           state = "ended";
           renderEnded(msg.reason);
           break;
@@ -682,8 +1732,58 @@ html,body{height:100%;background:#0c0f08;color:#e8e0d0;font-family:'DM Mono',mon
     }
   }
 
+  // ─── LLM status ─────────────────────────────────────────────
+  async function updateLlmStatus() {
+    try {
+      const res = await fetch("/api/trial/health");
+      const data = await res.json();
+      const text = data.openrouter_reachable === true
+        ? `LLM ready · ${data.model}`
+        : data.openrouter_configured
+          ? `LLM configured · checking…`
+          : "LLM not configured";
+      const ok = data.openrouter_reachable === true;
+
+      const authBadge = $("llm-status");
+      const authText = $("llm-status-text");
+      if (authBadge && authText) {
+        authBadge.className = `llm-status${ok ? " ok" : data.openrouter_configured ? "" : " warn"}`;
+        authText.textContent = text;
+      }
+
+      const headerBadge = $("header-llm-status");
+      const headerText = $("header-llm-text");
+      if (headerBadge && headerText) {
+        headerBadge.style.display = "inline-flex";
+        headerBadge.className = `llm-status${ok ? " ok" : data.openrouter_configured ? "" : " warn"}`;
+        headerText.textContent = ok ? "OpenRouter" : "LLM issue";
+      }
+    } catch {
+      const authBadge = $("llm-status");
+      const authText = $("llm-status-text");
+      if (authBadge && authText) {
+        authBadge.className = "llm-status warn";
+        authText.textContent = "LLM status unavailable";
+      }
+    }
+  }
+
+  // Expose for tests/debugging
+  window._patternGuides = { detectOutputGuides, renderGuides };
+
   // ─── Init ───────────────────────────────────────────────────
-  render();
+  const savedToken = (() => {
+    try { return sessionStorage.getItem(TOKEN_KEY); } catch { return null; }
+  })();
+  if (savedToken) {
+    token = savedToken;
+    state = "loading";
+    render();
+    connectWS();
+  } else {
+    render();
+  }
+  updateLlmStatus();
 })();
 </script>
 </body>

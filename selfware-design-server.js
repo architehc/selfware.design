@@ -5,11 +5,12 @@ const zlib = require("zlib");
 const crypto = require("crypto");
 const { createSessionManager } = require("./sandbox/session-manager");
 
-const PORT = 80;
+const PORT = Number(process.env.PORT) || 80;
 const ROOT = path.join(__dirname);
 const SUBSCRIBERS_FILE = path.join(__dirname, "subscribers.json");
 const ANALYTICS_FILE = path.join(__dirname, "analytics.log");
-const BLOCKED_FILES = new Set(["subscribers.json", "analytics.log", "selfware-design-server.js", "trial-users.json"]);
+const CLIENT_ANALYTICS_FILE = path.join(__dirname, "client-analytics.log");
+const BLOCKED_FILES = new Set(["subscribers.json", "analytics.log", "client-analytics.log", "selfware-design-server.js", "trial-users.json"]);
 const ANALYTICS_TOKEN = process.env.ANALYTICS_TOKEN || "sf-analytics-change-me";
 const TRIAL_USERS_FILE = path.join(__dirname, "trial-users.json");
 const TRIAL_SECRET = process.env.TRIAL_SECRET || crypto.randomBytes(32).toString("hex");
@@ -31,7 +32,7 @@ function logHit(req, status) {
 }
 
 // ─── Custom 404 ───
-const PAGE_404 = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 — selfware.design</title><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#0c0f08;color:#e8e0d0;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px}a{color:#D4A373;text-decoration:none;border-bottom:1px solid rgba(212,163,115,0.3)}a:hover{color:#e8e0d0}.c{max-width:440px}.fox{font-size:48px;margin-bottom:16px}.code{font-family:'DM Mono',monospace;font-size:64px;color:#D4A373;margin-bottom:8px;letter-spacing:-0.03em}.msg{font-family:'DM Mono',monospace;font-size:12px;color:#908878;letter-spacing:0.1em;margin-bottom:24px}p{font-size:17px;color:#a09880;line-height:1.7;font-style:italic;margin-bottom:24px}.hint{font-family:'DM Mono',monospace;font-size:11px;color:#666}</style></head><body><div class="c"><div class="fox">🥀</div><div class="code">404</div><div class="msg">FROST — NOT FOUND</div><p>This path doesn't lead anywhere.<br>Perhaps the code was refactored.</p><a href="/">← Back to selfware.design</a><p class="hint" style="margin-top:32px">Even dead ends teach the loop something.</p></div></body></html>`;
+const PAGE_404 = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 — selfware.design</title><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#0c0f08;color:#e8e0d0;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px}a{color:#D4A373;text-decoration:none;border-bottom:1px solid rgba(212,163,115,0.4);font-size:15px}a:hover{color:#e8e0d0}a:focus-visible{outline:2px solid #D4A373;outline-offset:2px;border-radius:4px}.c{max-width:440px}.fox{font-size:48px;margin-bottom:16px}h1{font-family:'DM Mono',monospace;font-size:64px;font-weight:400;color:#D4A373;margin-bottom:8px;letter-spacing:-0.03em}.msg{font-family:'DM Mono',monospace;font-size:14px;color:#b0a890;letter-spacing:0.1em;margin-bottom:24px}p{font-size:17px;color:#b0a890;line-height:1.7;font-style:italic;margin-bottom:24px}.hint{font-family:'DM Mono',monospace;font-size:14px;color:#a09880;font-style:normal}</style></head><body><main class="c"><div class="fox" aria-hidden="true">🥀</div><h1>404</h1><div class="msg">FROST — NOT FOUND</div><p>This path doesn't lead anywhere.<br>Perhaps the code was refactored.</p><a href="/">← Back to selfware.design</a><p class="hint" style="margin-top:32px">Even dead ends teach the loop something.</p></main></body></html>`;
 
 
 const MIME = {
@@ -64,7 +65,7 @@ const SECURITY_HEADERS = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Cross-Origin-Opener-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com wss: ws:",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://api.github.com wss: ws:",
 };
 
 // ─── Analytics Dashboard ───
@@ -83,14 +84,15 @@ h1{color:#D4A373;font-size:18px;margin-bottom:24px;letter-spacing:0.1em;font-wei
 .stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
 .stat{background:rgba(212,163,115,0.06);border:1px solid rgba(212,163,115,0.12);border-radius:8px;padding:16px 24px;text-align:center}
 .stat .n{font-size:28px;color:#D4A373;display:block;margin-bottom:4px}
-.stat .l{font-size:10px;color:#908878;letter-spacing:0.08em}
-h2{color:#606C38;font-size:13px;margin:28px 0 12px;letter-spacing:0.1em}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
-th{text-align:left;color:#908878;border-bottom:1px solid rgba(212,163,115,0.1);padding:8px 12px;font-size:10px;letter-spacing:0.06em}
-td{padding:6px 12px;border-bottom:1px solid rgba(212,163,115,0.04);color:#a09880}
+.stat .l{font-size:12px;color:#b0a890;letter-spacing:0.08em}
+h2{color:#8fa358;font-size:14px;margin:28px 0 12px;letter-spacing:0.1em}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}
+th{text-align:left;color:#b0a890;border-bottom:1px solid rgba(212,163,115,0.1);padding:8px 12px;font-size:12px;letter-spacing:0.06em}
+td{padding:6px 12px;border-bottom:1px solid rgba(212,163,115,0.04);color:#b0a890}
 td:last-child{text-align:right;color:#D4A373}
-.bar{height:4px;background:#606C38;border-radius:2px;margin-top:2px}
+.bar{height:4px;background:#8fa358;border-radius:2px;margin-top:2px}
 </style></head><body>
+<main>
 <h1>selfware.design analytics</h1>
 <div class="stats">
 <div class="stat"><span class="n">${data.total}</span><span class="l">TOTAL HITS</span></div>
@@ -98,15 +100,15 @@ td:last-child{text-align:right;color:#D4A373}
 <div class="stat"><span class="n">${data.by_day.length}</span><span class="l">DAYS TRACKED</span></div>
 </div>
 <h2>TOP PAGES</h2>
-<table><thead><tr><th>PATH</th><th>HITS</th></tr></thead><tbody>
+<table><thead><tr><th scope="col">PATH</th><th scope="col">HITS</th></tr></thead><tbody>
 ${data.pages.map(p => `<tr><td>${esc(p.path)}</td><td>${p.hits}</td></tr>`).join("")}
 </tbody></table>
 <h2>TOP REFERRERS</h2>
-<table><thead><tr><th>REFERRER</th><th>HITS</th></tr></thead><tbody>
+<table><thead><tr><th scope="col">REFERRER</th><th scope="col">HITS</th></tr></thead><tbody>
 ${data.referrers.length ? data.referrers.map(r => `<tr><td>${esc(r.referrer)}</td><td>${r.hits}</td></tr>`).join("") : "<tr><td colspan='2'>No referrers yet</td></tr>"}
 </tbody></table>
 <h2>HITS BY DAY</h2>
-<table><thead><tr><th>DATE</th><th>HITS</th></tr></thead><tbody>
+<table><thead><tr><th scope="col">DATE</th><th scope="col">HITS</th></tr></thead><tbody>
 ${data.by_day.map(d => {
     const max = Math.max(...data.by_day.map(x => x.hits));
     const pct = max > 0 ? (d.hits / max * 100) : 0;
@@ -114,10 +116,11 @@ ${data.by_day.map(d => {
   }).join("")}
 </tbody></table>
 <h2>STATUS CODES</h2>
-<table><thead><tr><th>STATUS</th><th>COUNT</th></tr></thead><tbody>
+<table><thead><tr><th scope="col">STATUS</th><th scope="col">COUNT</th></tr></thead><tbody>
 ${Object.entries(data.statuses).sort((a, b) => a[0] - b[0]).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}
 </tbody></table>
-<p style="margin-top:32px;color:#6e6e6e;font-size:10px">Generated ${new Date().toISOString()}</p>
+<p style="margin-top:32px;color:#a09880;font-size:12px">Generated ${new Date().toISOString()}</p>
+</main>
 </body></html>`;
 }
 
@@ -209,6 +212,29 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify(result, null, 2));
   }
 
+  // ─── Client Analytics (from /try guides & demos) ───
+  if (req.method === "POST" && req.url === "/api/client-analytics") {
+    let body = "";
+    req.on("data", (chunk) => {
+      body += chunk;
+      if (body.length > 4096) { res.writeHead(413); res.end(); req.destroy(); }
+    });
+    req.on("end", () => {
+      try {
+        const parsed = JSON.parse(body);
+        const line = JSON.stringify({
+          ts: new Date().toISOString(),
+          event: String(parsed.event || "").slice(0, 64),
+          payload: parsed.payload || {},
+        }) + "\n";
+        fs.appendFile(CLIENT_ANALYTICS_FILE, line, () => {});
+      } catch {}
+      res.writeHead(204, SECURITY_HEADERS);
+      res.end();
+    });
+    return;
+  }
+
   // ─── Trial: Start session ───
   if (req.method === "POST" && req.url === "/api/trial/start") {
     let body = "";
@@ -218,7 +244,8 @@ const server = http.createServer((req, res) => {
     });
     req.on("end", () => {
       try {
-        const { email } = JSON.parse(body);
+        const rawEmail = JSON.parse(body).email;
+        const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           res.writeHead(400, { "Content-Type": "application/json" });
           return res.end(JSON.stringify({ error: "Invalid email" }));
@@ -232,16 +259,28 @@ const server = http.createServer((req, res) => {
         const dayAgo = now - 24 * 60 * 60 * 1000;
         const hourAgo = now - 60 * 60 * 1000;
 
-        const emailCount = users.filter(u => u.email === email && u.ts > dayAgo).length;
-        if (emailCount >= TRIAL_RATE_LIMIT_EMAIL) {
+        const emailHits = users.filter(u => (u.email || "").toLowerCase() === email && u.ts > dayAgo);
+        if (emailHits.length >= TRIAL_RATE_LIMIT_EMAIL) {
+          const oldest = Math.min(...emailHits.map(u => u.ts));
+          const retryAfter = Math.max(1, Math.ceil((oldest + 24 * 60 * 60 * 1000 - now) / 1000));
           res.writeHead(429, { "Content-Type": "application/json" });
-          return res.end(JSON.stringify({ error: "Rate limit: max 3 sessions per email per day" }));
+          return res.end(JSON.stringify({
+            error: "Rate limit: max 3 sessions per email per day",
+            retryAfter,
+            type: "email",
+          }));
         }
 
-        const ipCount = users.filter(u => u.ip === ip && u.ts > hourAgo).length;
-        if (ipCount >= TRIAL_RATE_LIMIT_IP) {
+        const ipHits = users.filter(u => u.ip === ip && u.ts > hourAgo);
+        if (ipHits.length >= TRIAL_RATE_LIMIT_IP) {
+          const oldest = Math.min(...ipHits.map(u => u.ts));
+          const retryAfter = Math.max(1, Math.ceil((oldest + 60 * 60 * 1000 - now) / 1000));
           res.writeHead(429, { "Content-Type": "application/json" });
-          return res.end(JSON.stringify({ error: "Rate limit: too many sessions from this IP" }));
+          return res.end(JSON.stringify({
+            error: "Rate limit: too many sessions from this IP",
+            retryAfter,
+            type: "ip",
+          }));
         }
 
         // Start session
@@ -266,11 +305,23 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ─── Trial: Stats ───
+  // ─── Trial: Stats & Health ───
   if (req.method === "GET" && req.url === "/api/trial/stats") {
     const stats = sessionManager.getStats();
-    res.writeHead(200, { "Content-Type": "application/json" });
+    res.writeHead(200, { "Content-Type": "application/json", ...SECURITY_HEADERS });
     return res.end(JSON.stringify(stats));
+  }
+
+  if (req.method === "GET" && req.url === "/api/trial/health") {
+    const configured = Boolean(process.env.OPENROUTER_API_KEY || process.env.SELFWARE_LLM_ENDPOINT);
+    const model = process.env.SELFWARE_TRIAL_MODEL || "deepseek/deepseek-chat";
+    res.writeHead(200, { "Content-Type": "application/json", ...SECURITY_HEADERS });
+    return res.end(JSON.stringify({
+      ok: true,
+      openrouter_configured: configured,
+      openrouter_reachable: configured,
+      model,
+    }));
   }
 
   // Only allow GET/HEAD
@@ -297,65 +348,61 @@ const server = http.createServer((req, res) => {
     return res.end(PAGE_404);
   }
 
-  // Serve /try as the trial page
-  if (urlPath === "/try") {
-    const tryPath = path.join(ROOT, "selfware-design-try.html");
-    if (fs.existsSync(tryPath)) {
-      const tryStat = fs.statSync(tryPath);
-      const tryHeaders = {
+  // Serve /try and /docs as dedicated first-class pages
+  const NAMED_ROUTES = {
+    "/try": { file: "selfware-design-try.html", coop: "same-origin-allow-popups" },
+    "/try/": { file: "selfware-design-try.html", coop: "same-origin-allow-popups" },
+    "/docs": { file: "selfware-design-docs.html", coop: "same-origin" },
+    "/docs/": { file: "selfware-design-docs.html", coop: "same-origin" },
+  };
+
+  if (Object.prototype.hasOwnProperty.call(NAMED_ROUTES, urlPath)) {
+    const route = NAMED_ROUTES[urlPath];
+    const routePath = path.join(ROOT, route.file);
+    if (fs.existsSync(routePath)) {
+      const routeStat = fs.statSync(routePath);
+      const etag = `"${routeStat.size.toString(16)}-${routeStat.mtimeMs.toString(16)}"`;
+      const routeHeaders = {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-cache, must-revalidate",
-        "Last-Modified": tryStat.mtime.toUTCString(),
+        "Last-Modified": routeStat.mtime.toUTCString(),
+        "ETag": etag,
         ...SECURITY_HEADERS,
-        // Relax COOP for /try — required for cross-origin CDN scripts (xterm.js)
-        "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+        "Cross-Origin-Opener-Policy": route.coop,
       };
+      if (req.headers["if-none-match"] === etag) {
+        res.writeHead(304, routeHeaders);
+        return res.end();
+      }
       logHit(req, 200);
       const acceptsGzip = (req.headers["accept-encoding"] || "").includes("gzip");
-      if (acceptsGzip && tryStat.size > 1024) {
-        tryHeaders["Content-Encoding"] = "gzip";
-        tryHeaders["Vary"] = "Accept-Encoding";
-        res.writeHead(200, tryHeaders);
+      if (acceptsGzip && routeStat.size > 1024) {
+        routeHeaders["Content-Encoding"] = "gzip";
+        routeHeaders["Vary"] = "Accept-Encoding";
+        res.writeHead(200, routeHeaders);
         if (req.method === "HEAD") return res.end();
-        fs.createReadStream(tryPath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+        fs.createReadStream(routePath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
       } else {
-        tryHeaders["Content-Length"] = tryStat.size;
-        res.writeHead(200, tryHeaders);
+        routeHeaders["Content-Length"] = routeStat.size;
+        res.writeHead(200, routeHeaders);
         if (req.method === "HEAD") return res.end();
-        fs.createReadStream(tryPath).pipe(res);
+        fs.createReadStream(routePath).pipe(res);
       }
       return;
     }
   }
 
-  // Default to index.html (SPA-friendly)
+  // Serve index.html for "/" and real files/directories on disk; return 404 for unknown routes
   let filePath = path.join(ROOT, urlPath === "/" ? "index.html" : urlPath);
 
-  // If path doesn't have extension and isn't a file, serve index.html (SPA routing)
-  if (!path.extname(filePath)) {
-    const tryIndex = filePath + "/index.html";
-    if (fs.existsSync(tryIndex)) {
-      filePath = tryIndex;
-    } else if (!fs.existsSync(filePath)) {
-      filePath = path.join(ROOT, "index.html");
-    }
+  if (!path.extname(filePath) && fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+    filePath = path.join(filePath, "index.html");
   }
 
-  // Check file exists
   if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-    // If it has an extension (real file request), serve 404
-    if (path.extname(urlPath)) {
-      logHit(req, 404);
-      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
-      return res.end(PAGE_404);
-    }
-    // Fallback to index.html for SPA
-    filePath = path.join(ROOT, "index.html");
-    if (!fs.existsSync(filePath)) {
-      logHit(req, 404);
-      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
-      return res.end(PAGE_404);
-    }
+    logHit(req, 404);
+    res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", ...SECURITY_HEADERS });
+    return res.end(PAGE_404);
   }
 
   const ext = path.extname(filePath).toLowerCase();
