@@ -1,6 +1,7 @@
 node_modules/
 .tmp/
 analytics.log
+client-analytics.log
 subscribers.json
 trial-users.json
 sandbox/selfware
